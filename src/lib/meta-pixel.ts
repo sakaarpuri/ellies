@@ -90,3 +90,23 @@ export function updatePixel(allowed: boolean) {
   installed("trackSingle", pixelId, "PageView");
   lastPage = url.pathname;
 }
+
+// Use the image Pixel on private receipts. The SDK automatically reads the
+// document address, which contains the customer's signed receipt token.
+export function purchasePixelUrl(origin: string, value: number, cookies: string) {
+  if (!["https://elliesbotanics.com", "https://www.elliesbotanics.com"].includes(origin) ||
+      !Number.isFinite(value) || value <= 0) return null;
+  const url = new URL("https://www.facebook.com/tr/");
+  url.searchParams.set("id", pixelId);
+  url.searchParams.set("ev", "Purchase");
+  url.searchParams.set("dl", origin + "/payment/success");
+  url.searchParams.set("cd[value]", value.toFixed(2));
+  url.searchParams.set("cd[currency]", "INR");
+  url.searchParams.set("noscript", "1");
+  for (const name of ["fbp", "fbc"]) {
+    const identifier = cookies.split(/;\s*/).find(item => item.startsWith("_" + name + "="))?.slice(5);
+    if (identifier && /^fb\.\d+\.\d+\.[A-Za-z0-9_-]{1,500}$/.test(identifier))
+      url.searchParams.set(name, identifier);
+  }
+  return url.toString();
+}

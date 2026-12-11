@@ -61,8 +61,11 @@ export default function PrivacyPage() {
           and <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.
         </p>
         <p>
-          We do not send consultation responses, order details or payment
-          information to these advertising services. You can decline and still shop or
+          If you separately opt in at checkout, we send Meta a purchase event
+          with the total in Indian rupees when you return from a successful payment.
+          Meta can receive browser and ad identifiers and your IP address. We
+          exclude your name, contact details, products ordered, payment credentials,
+          private receipt link and consultation responses. You can decline and still shop or
           contact us. We save your choice in this browser. To change it or
           withdraw permission for future visits, select Advertising cookie settings
           in the footer.

@@ -81,3 +81,17 @@ test("India default expires at midnight IST, honours decline, unknown location n
   assert.equal(allowAdvertising("decline", true, start - 1), false);
   assert.equal(allowAdvertising("allow", false, start), true);
 });
+
+test("purchase image sends INR total and only supported Meta identifiers", () => {
+  const { purchasePixelUrl } = harness();
+  const url = new URL(purchasePixelUrl(domain, 729, "_fbp=fb.1.123.456; private=secret; _fbc=fb.1.123.ab-c"));
+  assert.equal(url.origin, "https://www.facebook.com");
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    id: "1115870508169248", ev: "Purchase", dl: domain + "/payment/success",
+    "cd[value]": "729.00", "cd[currency]": "INR", noscript: "1",
+    fbp: "fb.1.123.456", fbc: "fb.1.123.ab-c",
+  });
+  assert.doesNotMatch(purchasePixelUrl(domain, 270, "_fbp=private; _fbc=private"), /private/);
+  assert.equal(purchasePixelUrl("https://preview.example", 729, ""), null);
+  assert.equal(purchasePixelUrl(domain, NaN, ""), null);
+});

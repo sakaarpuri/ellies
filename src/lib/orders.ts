@@ -19,6 +19,7 @@ export type Order = {
   phone: string;
   consent: boolean;
   newsletterOptIn?: boolean;
+  metaPurchaseOptIn?: boolean;
   concernArea: string;
   concern: string;
   age?: string;
@@ -69,8 +70,19 @@ export async function getReceipt(txnid: string, token: string) {
     productinfo: order.productinfo,
     quantity: order.quantity,
     paid,
+    metaPurchaseOptIn: order.metaPurchaseOptIn === true,
     emailSent: delivery?.customerConfirmationStatus === "sent",
   };
+}
+
+// A refresh, a second tab or reopening the receipt must not count another sale.
+export async function claimMetaPurchase(txnid: string, token: string) {
+  const receipt = await getReceipt(txnid, token);
+  if (!receipt?.paid || receipt.type !== "product" || !receipt.metaPurchaseOptIn) return null;
+  const value = Number(receipt.amount);
+  if (!Number.isFinite(value) || value <= 0) return null;
+  const claimed = await writeRecord(`meta-purchases/${txnid}`, { claimedAt: new Date().toISOString() }, true);
+  return claimed ? { value } : null;
 }
 
 async function settle(order: Order, status: string) {

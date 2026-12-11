@@ -574,3 +574,20 @@ test("Apps Script stores records idempotently without any email permission and p
   assert.doesNotMatch(fs.readFileSync("docs/google-apps-script-leads.gs", "utf8"), /MailApp|GmailApp/);
   assert.equal(context.doPost().error, "missing_body");
 });
+
+test("only an opted-in, verified product payment can claim one Meta purchase", async () => {
+  const h = harness();
+  const orders = h.load("@/lib/orders");
+  const token = orders.receiptToken(order.txnid);
+  await orders.saveOrder({ ...order, metaPurchaseOptIn: true });
+  assert.equal(await orders.claimMetaPurchase(order.txnid, token), null);
+  await orders.processPayment(signed(h));
+  assert.equal(await orders.claimMetaPurchase(order.txnid, "invalid"), null);
+  for (const patch of [{ metaPurchaseOptIn: undefined }, { metaPurchaseOptIn: true, type: "consultation" }]) {
+    h.records.set("orders/" + order.txnid, { ...order, ...patch });
+    assert.equal(await orders.claimMetaPurchase(order.txnid, token), null);
+  }
+  h.records.set("orders/" + order.txnid, { ...order, metaPurchaseOptIn: true });
+  const claims = await Promise.all(Array.from({ length: 3 }, () => orders.claimMetaPurchase(order.txnid, token)));
+  assert.deepEqual(claims.filter(Boolean), [{ value: 270 }]);
+});

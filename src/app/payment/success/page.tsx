@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MetaPurchase } from "@/components/MetaPurchase";
 import { getReceipt } from "@/lib/orders";
 import { arohini } from "@/lib/products";
 import { site } from "@/lib/site";
@@ -62,6 +63,9 @@ export default async function PaymentSuccessPage({
             </p>
           )}
         </div>
+      )}
+      {receipt?.paid && receipt.type === "product" && receipt.metaPurchaseOptIn && params.token && (
+        <MetaPurchase txnid={receipt.txnid} token={params.token} />
       )}
       <div className="payment-actions">
         <a href={`mailto:${site.email}`}>{site.email}</a>

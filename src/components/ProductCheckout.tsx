@@ -33,6 +33,7 @@ export function ProductCheckout() {
           productId: arohini.id,
           quantity,
           consent: data.get("consent") === "on",
+          metaPurchaseOptIn: data.get("metaPurchaseOptIn") === "on",
           newsletterOptIn: data.get("newsletterOptIn") === "on",
         }),
       });
@@ -185,6 +186,13 @@ export function ProductCheckout() {
             <span>
               Email me the Ellie&apos;s Botanics newsletter and occasional
               requests for product feedback. (Optional)
+            </span>
+          </label>
+          <label className="checkout-consent">
+            <input type="checkbox" name="metaPurchaseOptIn" />
+            <span>
+              Allow Ellie&apos;s to share this purchase total and browser identifiers
+              with Meta to measure Facebook and Instagram ads. (Optional)
             </span>
           </label>
           <p className="checkout-hint">Enter payment details securely on PayU.</p>

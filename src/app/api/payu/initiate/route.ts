@@ -142,6 +142,7 @@ export async function POST(request: Request) {
       concernArea: "",
       concern: "",
       consent,
+      metaPurchaseOptIn: body.metaPurchaseOptIn === true && config.baseUrl === "https://secure.payu.in/_payment",
       newsletterOptIn: body.newsletterOptIn === true,
       txnid: fields.txnid,
       amount,
