@@ -1,0 +1,45 @@
+.settings {
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+.settings:hover, .notice a { text-decoration: underline; }
+.notice {
+  position: fixed;
+  z-index: 30;
+  left: var(--gutter);
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: min(26rem, calc(100% - 2 * var(--gutter)));
+  max-height: 70dvh;
+  overflow: auto;
+  background: #f6f1ea;
+  color: #283c31;
+  border: 1px solid #c8cec0;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px #14291933;
+  padding: 16px 20px;
+  font-size: .9rem;
+  text-align: left;
+  line-height: 1.45;
+}
+.notice p { margin: 0 0 12px; color: inherit; font-size: inherit; }
+.notice div { display: flex; gap: 12px; }
+.notice button {
+  flex: 1;
+  cursor: pointer;
+  min-height: 44px;
+  border-radius: 30px;
+  border: 1px solid currentColor;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+}
+.notice button:hover, .notice button:focus-visible { color: white; background: #283c31; }
+/* Keep the mobile contact shortcut available during the choice. */
+@media (max-width: 980px) {
+  :global(body:has(.floating-whatsapp)) .notice {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+}

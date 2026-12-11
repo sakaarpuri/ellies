@@ -1,3 +1,4 @@
+import { MetaConsent } from "@/components/MetaConsent";
 import Link from "next/link";
 import Image from "next/image";
 import { site } from "@/lib/site";
@@ -34,6 +35,7 @@ export function SiteFooter() {
           </Link>
         ))}
         <Link href="/privacy">Privacy</Link>
+        <MetaConsent />
         <Link href="/terms">Terms</Link>
       </div>
       <div className="footer-bottom">

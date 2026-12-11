@@ -43,6 +43,22 @@ export default function PrivacyPage() {
           We use information for communication, site improvement, and record
           keeping. We do not sell personal information.
         </p>
+        <h2 id="meta-cookies">Meta advertising cookies</h2>
+        <p>
+          If you choose Allow, we use the Meta Pixel on our home, About and
+          Arohini pages to measure visits from Facebook and Instagram ads. Meta
+          receives page views, the page address, referring site, browser and
+          device information, IP address and cookie or ad click identifiers.
+          Meta may associate visits with your account and use them to personalise
+          ads. Read the <a href="https://www.facebook.com/privacy/policy/">Meta Privacy Policy</a>.
+        </p>
+        <p>
+          We do not send consultation responses, order details or payment
+          information through the Pixel. You can decline and still shop or
+          contact us. We save your choice in this browser. To change it or
+          withdraw permission for future visits, select Meta cookie settings
+          in the footer.
+        </p>
         <h2>Newsletter and product feedback</h2>
         <p>
           If you opt in at checkout and complete your purchase, we save your

@@ -1,0 +1,73 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+import ts from "typescript";
+
+const js = ts.transpileModule(fs.readFileSync("src/lib/meta-pixel.ts", "utf8"), {
+  compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS },
+}).outputText;
+const domain = "https://elliesbotanics.com";
+function harness() {
+  const scripts = [], calls = [];
+  const ctx = {
+    URL, exports: {}, window: {}, location: { href: domain + "/" },
+    localStorage: { getItem: () => "allow" },
+    document: { referrer: "", createElement: () => ({}),
+      head: { appendChild: (s) => scripts.push(s) } },
+  };
+  vm.runInNewContext(js, ctx);
+  function load() {
+    ctx.window.fbq.callMethod = (...args) => calls.push(args);
+    scripts[0].onload();
+  }
+  return { ...ctx, ...ctx.exports, scripts, calls, load };
+}
+
+test("Pixel excludes private routes, health anchors, unknown queries and referrers", () => {
+  const { canMeasure } = harness();
+  for (const path of ["/", "/about", "/products/arohini?fbclid=Abc-123_"]) {
+    assert.ok(canMeasure(new URL(domain + path), "https://www.instagram.com/"));
+  }
+  for (const path of ["/consultation", "/#joint-comfort-check-in", "/?email=test",
+    "/payment/success?token=secret", "/checkout/arohini", "/education", "/contact",
+    "/products/arohini?fbclid=abc&token=secret", "/education/health-topic"]) {
+    assert.equal(canMeasure(new URL(domain + path), ""), false);
+  }
+  assert.equal(canMeasure(new URL(domain), domain + "/payment/success?token=secret"), false);
+  assert.equal(canMeasure(new URL("https://staging.example/"), ""), false);
+});
+
+test("Pixel waits for consent, sends one bare PageView per eligible navigation and stops on withdrawal", () => {
+  const h = harness();
+  h.updatePixel(false);
+  assert.equal(h.scripts.length, 0);
+  h.updatePixel(true);
+  assert.equal(h.scripts.length, 1);
+  assert.equal(h.window.fbq.disablePushState, true);
+  assert.equal(h.window.fbq.queue[0][1], "autoConfig");
+  assert.equal(h.window.fbq.queue[0][2], false);
+  h.load();
+  h.updatePixel(true);
+  h.location.href = domain + "/products/arohini";
+  h.updatePixel(true);
+  h.location.href = domain + "/checkout/arohini";
+  h.updatePixel(true);
+  assert.deepEqual(h.calls.at(-1), ["consent", "revoke"]);
+  h.location.href = domain + "/";
+  h.updatePixel(false);
+  const event = ["trackSingle", "1115870508169248", "PageView"];
+  assert.deepEqual(h.calls.filter(([name]) => name !== "consent"), [event, event]);
+  assert.equal(h.scripts.length, 1);
+});
+
+test("No event if checkout opens or consent changes before the SDK loads", () => {
+  for (const revoke of [true, false]) {
+    const h = harness();
+    h.updatePixel(true);
+    if (revoke) h.localStorage.getItem = () => "decline";
+    else h.location.href = domain + "/payment/success?token=test";
+    h.load();
+    assert.deepEqual(h.calls, [["consent", "revoke"]]);
+  }
+});
