@@ -59,15 +59,21 @@ async function totals(start: number, end: number) {
 
 export default async function report() {
   const recipient = process.env.WEEKLY_REPORT_TO || "";
+  const copy = process.env.WEEKLY_REPORT_CC?.trim();
+  const cc = copy && copy.toLowerCase() !== recipient.toLowerCase() ? copy : undefined;
   const pass = process.env.SMTP_PASSWORD;
-  if (!pass || !/^[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+$/.test(recipient))
+  const address = /^[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+$/;
+  if (!pass || !address.test(recipient) || (cc && !address.test(cc)))
     throw new Error("Weekly delivery configuration unavailable");
   const { start, end } = week(Date.now());
   const store = getStore({ name: "storefront-counts", consistency: "strong" });
   const key = "reports/" + date(start);
   const previous = await store.getWithMetadata(key, { type: "json" });
   if (previous?.data.sent || previous?.data.until > Date.now()) return;
-  const claim = await store.setJSON(key, { until: Date.now() + 300000 },
+  // An SMTP provider may accept just one recipient. Retry only the missing address.
+  const delivered = new Set<string>(previous?.data.delivered ?? []);
+  const pending = (cc ? [recipient, cc] : [recipient]).filter(a => !delivered.has(a.toLowerCase()));
+  const claim = await store.setJSON(key, { delivered: [...delivered], until: Date.now() + 300000 },
     previous ? { onlyIfMatch: previous.etag } : { onlyIfNew: true });
   if (!claim.modified) return;
   const text = [
@@ -83,11 +89,16 @@ export default async function report() {
   });
   try {
     const result = await mail.sendMail({
-      from: { name: "Ellie’s Botanics", address: sender }, to: recipient,
+      from: { name: "Ellie’s Botanics", address: sender }, to: recipient, cc,
+      envelope: { from: sender, to: pending },
       subject: "Ellies Botanics weekly website report | " + date(start) + " to " + date(end - 1),
       messageId: "<weekly-" + date(start) + "@elliesbotanics.com>", text,
     });
-    if (!result.accepted?.length) throw new Error("Weekly report was not accepted");
+    for (const accepted of result.accepted) delivered.add(String(accepted).toLowerCase());
+    if (!pending.every(a => delivered.has(a.toLowerCase()))) {
+      await store.setJSON(key, { delivered: [...delivered], until: 0 });
+      throw new Error("Weekly report delivery incomplete");
+    }
     await store.setJSON(key, { sent: true, sentAt: new Date().toISOString(), text });
     console.log("Weekly report accepted for " + date(start));
   } finally { mail.close(); }

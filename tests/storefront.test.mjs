@@ -77,12 +77,12 @@ test("weekly report uses IST, payment verification and a single send across retr
   const { getStore, records } = data();
   const emails = [];
   const mock = { createTransport: () => ({
-    sendMail: async msg => { emails.push(msg); return { accepted: ["owner@example.org"] }; },
+    sendMail: async msg => { emails.push(msg); return { accepted: msg.envelope.to }; },
     close() {},
   }) };
   const f = run("netlify/functions/weekly-report.mts", {
     require: name => name === "nodemailer" ? mock : { getStore },
-    process: { env: { WEEKLY_REPORT_TO: "owner@example.org", SMTP_PASSWORD: "mock", PAYU_BASE_URL: "https://secure.payu.in/_payment" } },
+    process: { env: { WEEKLY_REPORT_TO: "owner@example.org", WEEKLY_REPORT_CC: "copy@example.org", SMTP_PASSWORD: "mock", PAYU_BASE_URL: "https://secure.payu.in/_payment" } },
     Date: class extends Date { static now() { return Date.parse("2026-12-14T06:00:00Z"); } },
   }).default;
   records.set("first", { since: Date.parse("2026-12-11T08:00:00Z") });
@@ -98,9 +98,32 @@ test("weekly report uses IST, payment verification and a single send across retr
   records.set("orders/unpaid", { type: "product" });
   await f(); await f();
   assert.equal(emails.length, 1);
+  assert.equal(emails[0].to, "owner@example.org");
+  assert.equal(emails[0].cc, "copy@example.org");
+  assert.deepEqual([...emails[0].envelope.to], ["owner@example.org", "copy@example.org"]);
   const { text, subject } = emails[0];
   assert.match(subject, /2026-12-07 to 2026-12-13/);
   assert.match(text, /Visits: 50\nVerified paid orders: 2\nOrder conversion: 2.00%/);
   assert.match(text, /Partial traffic/);
   assert.doesNotMatch(text, /private customer/);
+});
+
+test("weekly CC retries only the recipient that the mail server did not accept", async () => {
+  const { getStore } = data();
+  const attempts = [];
+  const mock = { createTransport: () => ({
+    sendMail: async msg => {
+      attempts.push([...msg.envelope.to]);
+      return { accepted: [msg.envelope.to[0]] };
+    },
+    close() {},
+  }) };
+  const report = run("netlify/functions/weekly-report.mts", {
+    require: name => name === "nodemailer" ? mock : { getStore },
+    process: { env: { WEEKLY_REPORT_TO: "owner@example.org", WEEKLY_REPORT_CC: "copy@example.org", SMTP_PASSWORD: "mock" } },
+  }).default;
+  await assert.rejects(report(), /incomplete/);
+  await report();
+  await report();
+  assert.deepEqual(attempts, [["owner@example.org", "copy@example.org"], ["copy@example.org"]]);
 });
