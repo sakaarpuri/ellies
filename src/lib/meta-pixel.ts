@@ -35,6 +35,7 @@ declare global {
 
 let installed: Pixel | undefined;
 let lastPage = "";
+let permitted = false;
 
 function install() {
   if (window.fbq) return;
@@ -53,21 +54,28 @@ function install() {
   script.async = true;
   script.referrerPolicy = "no-referrer";
   script.src = "https://connect.facebook.net/en_US/fbevents.js";
-  script.onload = () => updatePixel(localStorageChoice() === "allow");
+  script.onload = () => updatePixel(permitted);
   document.head.appendChild(script);
 }
 
-export const preferenceKey = "ellies.meta.v1";
+export const preferenceKey = "ellies.ads.v1";
+export function allowAdvertising(choice: string | null | undefined, india: boolean, now = Date.now()) {
+  if (choice === "allow") return true;
+  return choice === null && india && now < Date.parse("2027-05-13T00:00:00+05:30");
+}
+
 export function localStorageChoice() {
   try {
     const value = localStorage.getItem(preferenceKey);
-    return value === "allow" || value === "decline" ? value : null;
+    if (value === "allow" || value === "decline") return value;
+    return localStorage.getItem("ellies.meta.v1") === "decline" ? "decline" : null;
   } catch {
-    return null;
+    return "decline";
   }
 }
 
 export function updatePixel(allowed: boolean) {
+  permitted = allowed;
   const url = new URL(location.href);
   if (!allowed || !canMeasure(url, document.referrer)) {
     lastPage = "";

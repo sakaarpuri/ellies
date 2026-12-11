@@ -2,7 +2,9 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { localStorageChoice, preferenceKey, storefrontPages, updatePixel } from "@/lib/meta-pixel";
+import { updateGoogleAds } from "@/lib/google-ads";
+import { visit } from "@/lib/visits";
+import { allowAdvertising, localStorageChoice, preferenceKey, storefrontPages, updatePixel } from "@/lib/meta-pixel";
 import styles from "./MetaConsent.module.css";
 
 function subscribe(refresh: () => void) {
@@ -19,14 +21,30 @@ export function MetaConsent() {
   const choice = useSyncExternalStore(subscribe, localStorageChoice, () => undefined);
   const [editing, setEditing] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [india, setIndia] = useState<boolean | null>(null);
   const eligible = storefrontPages.has(path);
 
   useEffect(() => {
-    const sync = () => updatePixel(localStorageChoice() === "allow");
+    let active = true;
+    const sync = () => {
+      if (document.visibilityState !== "visible") return;
+      void visit().then(value => {
+        if (!active) return;
+        setIndia(value);
+        const privacySignal = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
+        const saved = localStorageChoice();
+        const allowed = allowAdvertising(saved, value && !privacySignal);
+        updatePixel(allowed);
+        updateGoogleAds(allowed);
+      });
+    };
     sync();
+    document.addEventListener("visibilitychange", sync);
     window.addEventListener("hashchange", sync);
     window.addEventListener("pageshow", sync);
     return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("hashchange", sync);
       window.removeEventListener("pageshow", sync);
     };
@@ -38,13 +56,15 @@ export function MetaConsent() {
     } catch {
       // If the preference cannot be saved, don't activate the Pixel.
       updatePixel(false);
+      updateGoogleAds(false);
       setDismissed(true);
       setEditing(false);
       return;
     }
     if (value === "decline") {
       updatePixel(false);
-      for (const name of ["_fbp", "_fbc"]) {
+      updateGoogleAds(false);
+      for (const name of ["_fbp", "_fbc", "_gcl_au", "_gcl_aw", "_gcl_dc"]) {
         for (const scope of ["", "; Domain=elliesbotanics.com"]) {
           document.cookie = name + "=; Max-Age=0; Path=/" + scope;
         }
@@ -57,14 +77,18 @@ export function MetaConsent() {
   return (
     <>
       <button className={styles.settings} type="button" onClick={() => setEditing(true)}>
-        Meta cookie settings
+        Advertising cookie settings
       </button>
-      {(editing || (eligible && choice === null && !dismissed)) && (
-        <aside className={styles.notice} aria-label="Meta advertising cookies">
+      {india && eligible && choice === null && !editing && (
+        <span className={styles.info}>
+          We use advertising cookies. <a href="/privacy#meta-cookies">Learn more</a>
+        </span>
+      )}
+      {(editing || (eligible && india === false && choice === null && !dismissed)) && (
+        <aside className={styles.notice} aria-label="Advertising cookies">
           <p>
-            May we use Meta cookies to see which visits come from Facebook and
-            Instagram ads? Shopping works either way.{" "}
-            <a href="/privacy#meta-cookies">Privacy details</a>
+            Allow advertising cookies to measure ad performance and personalise ads?{" "}
+            <a href="/privacy#meta-cookies">Privacy policy</a>
           </p>
           <div>
             <button type="button" onClick={() => choose("decline")}>Decline</button>

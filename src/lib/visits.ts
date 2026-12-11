@@ -1,0 +1,38 @@
+// A tab-local timestamp groups page changes without creating a visitor ID.
+const inactivity = 30 * 60_000;
+const key = "ellies.lastPage";
+let last = 0;
+let region: Promise<boolean> | undefined;
+
+function source() {
+  const query = new URLSearchParams(location.search);
+  const tag = query.get("utm_source")?.toLowerCase();
+  let host = "";
+  try { host = new URL(document.referrer).hostname; } catch { /* direct visit */ }
+  if (query.has("fbclid") || /^(fb|ig|facebook|instagram|meta)$/.test(tag || "") ||
+      /(^|\.)(facebook|instagram)\.com$/.test(host)) return "meta";
+  if (query.has("gclid") || tag === "google" || /(^|\.)google\.(com|co\.in)$/.test(host)) return "google";
+  return "other";
+}
+
+export function visit() {
+  if (!["elliesbotanics.com", "www.elliesbotanics.com"].includes(location.hostname)) {
+    return Promise.resolve(false);
+  }
+  const now = Date.now();
+  try { last = Number(sessionStorage.getItem(key)) || last; } catch { /* in-memory only */ }
+  const start = (!last || now - last >= inactivity) && !/^\/(payment|preview)(\/|$)/.test(location.pathname);
+  if (start || last) {
+    last = now;
+    try { sessionStorage.setItem(key, String(last)); } catch { /* in-memory only */ }
+  }
+  if (start || !region) {
+    region = fetch("/.netlify/functions/storefront", {
+      method: "POST", credentials: "omit", referrerPolicy: "no-referrer",
+      headers: start ? { "X-Visit": source() } : {}, keepalive: true,
+      signal: AbortSignal.timeout(6000),
+    }).then(async response => response.ok && (await response.json()).india === true)
+      .catch(() => false);
+  }
+  return region;
+}

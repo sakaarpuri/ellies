@@ -65,9 +65,19 @@ test("No event if checkout opens or consent changes before the SDK loads", () =>
   for (const revoke of [true, false]) {
     const h = harness();
     h.updatePixel(true);
-    if (revoke) h.localStorage.getItem = () => "decline";
+    if (revoke) h.updatePixel(false);
     else h.location.href = domain + "/payment/success?token=test";
     h.load();
     assert.deepEqual(h.calls, [["consent", "revoke"]]);
   }
+});
+
+test("India default expires at midnight IST, honours decline, unknown location needs consent", () => {
+  const { allowAdvertising } = harness();
+  const start = Date.parse("2027-05-12T18:30:00Z");
+  assert.equal(allowAdvertising(null, true, start - 1), true);
+  assert.equal(allowAdvertising(null, true, start), false);
+  assert.equal(allowAdvertising(null, false, start - 1), false);
+  assert.equal(allowAdvertising("decline", true, start - 1), false);
+  assert.equal(allowAdvertising("allow", false, start), true);
 });

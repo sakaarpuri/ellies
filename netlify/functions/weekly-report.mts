@@ -1,0 +1,97 @@
+import { getStore } from "@netlify/blobs";
+import nodemailer from "nodemailer";
+
+const day = 86400000;
+const ist = 330 * 60000;
+const date = (ms: number) => new Date(ms + ist).toISOString().slice(0, 10);
+const sender = "support@elliesbotanics.com";
+const sources = ["meta", "google", "other"];
+
+function week(now: number) {
+  const today = Math.floor((now + ist) / day) * day - ist;
+  const monday = today - ((new Date(today + ist).getUTCDay() + 6) % 7) * day;
+  return { start: monday - 7 * day, end: monday };
+}
+
+async function totals(start: number, end: number) {
+  const traffic = getStore({ name: "storefront-counts", consistency: "strong" });
+  const commerce = getStore({ name: "commerce-production", consistency: "strong" });
+  const counts = [0, 0, 0];
+  const first = await traffic.get("first", { type: "json" });
+  const coverage = first?.since as number | undefined;
+  for (let d = start; d < end; d += day) {
+    await Promise.all(sources.map(async (source, i) => {
+      const record = await traffic.get("visits/" + date(d) + "/" + source, { type: "json" });
+      counts[i] += record?.count || 0;
+    }));
+  }
+  const visits = counts.reduce((a, b) => a + b, 0);
+  let orders = 0, matched = 0;
+  const live = /^https:\/\/secure\.payu\.in(\/|$)/.test(process.env.PAYU_BASE_URL || "");
+  if (live) {
+    for await (const { blobs } of commerce.list({ prefix: "paid/", paginate: true })) {
+      for (let i = 0; i < blobs.length; i += 12) {
+        await Promise.all(blobs.slice(i, i + 12).map(async ({ key }) => {
+          const marker = await commerce.get(key, { type: "json" });
+          const at = Date.parse(marker?.paidAt);
+          if (!Number.isFinite(at)) throw new Error("Invalid verification time");
+          if (at < start || at >= end) return;
+          const order = await commerce.get("orders/" + key.slice(5), { type: "json" });
+          if (!order) throw new Error("Missing verified order");
+          if (order.type !== "product") return;
+          orders++;
+          if (coverage && at >= coverage) matched++;
+        }));
+      }
+    }
+  }
+  const available = coverage && coverage < end;
+  const partial = available && coverage > start;
+  return [
+    date(start) + " to " + date(end - 1) + " (India time)",
+    "Visits: " + (available ? visits : "unavailable"),
+    "Verified paid orders: " + (live ? orders : "unavailable — check PayU environment"),
+    "Order conversion: " + (available && live && visits ? (100 * matched / visits).toFixed(2) + "%" : "unavailable"),
+    ...(available ? ["Visit sources: Facebook / Instagram " + counts[0] + " · Google " + counts[1] + " · Other or direct " + counts[2]] : []),
+    ...(partial ? ["Partial traffic coverage from " + new Date(coverage).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST. Conversion uses only the " + matched + " verified orders since then."] : []),
+  ].join("\n");
+}
+
+export default async function report() {
+  const recipient = process.env.WEEKLY_REPORT_TO || "";
+  const pass = process.env.SMTP_PASSWORD;
+  if (!pass || !/^[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+$/.test(recipient))
+    throw new Error("Weekly delivery configuration unavailable");
+  const { start, end } = week(Date.now());
+  const store = getStore({ name: "storefront-counts", consistency: "strong" });
+  const key = "reports/" + date(start);
+  const previous = await store.getWithMetadata(key, { type: "json" });
+  if (previous?.data.sent || previous?.data.until > Date.now()) return;
+  const claim = await store.setJSON(key, { until: Date.now() + 300000 },
+    previous ? { onlyIfMatch: previous.etag } : { onlyIfNew: true });
+  if (!claim.modified) return;
+  const text = [
+    "Ellie’s Botanics · Weekly website report", "",
+    await totals(start, end), "", "Previous week", await totals(start - 7 * day, start), "",
+    "Each visit starts in a new browser tab or after 30 minutes without page activity. Visits are estimates. Source labels include paid and organic traffic.",
+    "Conversion is verified product orders divided by visits over the same period. Failed payments, consultation enquiries and Instagram profile visits are excluded.",
+  ].join("\n");
+  const mail = nodemailer.createTransport({
+    host: "smtpout.secureserver.net", port: 465, secure: true,
+    auth: { user: sender, pass }, connectionTimeout: 6000, greetingTimeout: 6000,
+    socketTimeout: 10000, disableFileAccess: true, disableUrlAccess: true,
+  });
+  try {
+    const result = await mail.sendMail({
+      from: { name: "Ellie’s Botanics", address: sender }, to: recipient,
+      subject: "Ellies Botanics weekly website report | " + date(start) + " to " + date(end - 1),
+      messageId: "<weekly-" + date(start) + "@elliesbotanics.com>", text,
+    });
+    if (!result.accepted?.length) throw new Error("Weekly report was not accepted");
+    await store.setJSON(key, { sent: true, sentAt: new Date().toISOString(), text });
+    console.log("Weekly report accepted for " + date(start));
+  } finally { mail.close(); }
+}
+
+// One delivery each Monday. The later runs retry only if delivery failed.
+export const config = { schedule: "0 6,7,8 * * 1" };

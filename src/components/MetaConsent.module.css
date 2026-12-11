@@ -43,3 +43,6 @@
     bottom: calc(78px + env(safe-area-inset-bottom));
   }
 }
+
+.info { color: var(--cream); }
+.info a, .settings { text-decoration: underline; text-underline-offset: 3px; }
