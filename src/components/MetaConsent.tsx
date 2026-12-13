@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { updateGoogleAds } from "@/lib/google-ads";
+import { checkoutPath, updateGoogleAds } from "@/lib/google-ads";
 import { visit } from "@/lib/visits";
 import { allowAdvertising, localStorageChoice, preferenceKey, storefrontPages, updatePixel } from "@/lib/meta-pixel";
 import styles from "./MetaConsent.module.css";
@@ -22,7 +22,7 @@ export function MetaConsent() {
   const [editing, setEditing] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [india, setIndia] = useState<boolean | null>(null);
-  const eligible = storefrontPages.has(path);
+  const eligible = storefrontPages.has(path) || path === checkoutPath;
 
   useEffect(() => {
     let active = true;

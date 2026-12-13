@@ -52,7 +52,9 @@ export default function PrivacyPage() {
         <h2 id="meta-cookies">Advertising cookies</h2>
         <p>
           We use the Meta Pixel and Google Ads on our home, About and Arohini pages to
-          measure advertising and help personalise ads. In India these cookies
+          measure advertising and help personalise ads. Google Ads also records
+          when you open the Arohini checkout. This event excludes form fields,
+          payment details and order totals. In India these cookies
           can be active unless you decline. Elsewhere we ask you first. These services
           receive page views, the page address, referring site, browser and
           device information, IP address and cookie or ad click identifiers.
