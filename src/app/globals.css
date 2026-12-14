@@ -18,7 +18,8 @@
 .product-layout.product-light,
 .home-product.product-light { grid-template-areas: "gallery copy"; }
 .home-product.product-light { align-items: center; }
-.product-light .product-photo-grid { grid-area: gallery; }
+.product-light > .product-photo-grid, .product-media { grid-area: gallery; }
+.product-media { container-type: inline-size; min-width: 0; }
 .product-light :is(.product-copy, .home-product-copy) { grid-area: copy; }
 .product-light :focus-visible { outline: 3px solid #792641; outline-offset: 4px; }
 .product-light .arohini-ingredients a:hover { color: #792641; }
@@ -191,33 +192,35 @@
 .arohini-benefits li::marker { color: #792641; }
 .arohini-benefits strong { font-weight: 700; }
 .arohini-herb-stories {
-  padding: clamp(32px, 4.5vw, 56px) max(var(--gutter), calc((100% - 1320px) / 2));
-  background: #4b2936;
-  color: #fff5ef;
+  margin-top: 24px;
 }
-.arohini-herb-stories h2 { margin: 0 0 22px; font-size: clamp(1.65rem, 2.8vw, 2.1rem); }
+.arohini-herb-stories h2 { margin: 0 0 16px; font-size: clamp(1.65rem, 2.2vw, 2rem); }
 .arohini-herb-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
-@media (min-width: 640px) {
-  .arohini-herb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.arohini-herb-photo { flex: 0 0 calc((100% - 12px) / 2); }
+@container (min-width: 450px) {
+  .arohini-herb-photo { flex-basis: calc((100% - 24px) / 3); }
 }
-@media (min-width: 1180px) {
-  .arohini-herb-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+@container (min-width: 604px) {
+  .arohini-herb-photo { flex-basis: calc((100% - 36px) / 4); }
 }
 .arohini-herb-photo {
   margin: 0;
   min-width: 0;
+  color: #fff5ef;
+  overflow-wrap: anywhere;
   overflow: hidden;
   border: 1px solid rgba(255, 245, 239, 0.22);
   border-radius: 8px;
   scroll-margin-top: 100px;
   background: #593341;
 }
-.arohini-herb-photo:target { outline: 2px solid #f3cbd1; outline-offset: 3px; }
-.arohini-herb-image { position: relative; aspect-ratio: 4 / 3; }
+.arohini-herb-photo:target { outline: 2px solid #792641; outline-offset: 3px; }
+.arohini-herb-image { position: relative; aspect-ratio: 3 / 2; }
 .arohini-herb-image img { object-fit: cover; object-position: 50% 40%; }
 .arohini-herb-photo figcaption { padding: 10px 11px 12px; }
 .arohini-herb-photo h3 {

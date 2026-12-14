@@ -57,9 +57,11 @@ export default function ArohiniPage() {
             Buy Arohini
           </Link>
         </div>
-        <ProductGallery />
+        <div className="product-media">
+          <ProductGallery />
+          <ArohiniHerbs />
+        </div>
       </section>
-      <ArohiniHerbs />
       <section className="product-guidance">
         <div>
           <p className="eyebrow sage">A thoughtful routine</p>

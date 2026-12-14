@@ -13,7 +13,7 @@ export function ArohiniHerbs() {
                 src={`/images/arohini-herb-${herb.name.toLowerCase()}.webp`}
                 alt={herb.alt}
                 fill
-                sizes="(max-width: 639px) 45vw, (max-width: 1179px) 23vw, 180px"
+                sizes="(max-width: 490px) 45vw, (max-width: 655px) 30vw, (max-width: 950px) 23vw, 190px"
               />
             </div>
             <figcaption>
