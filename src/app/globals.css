@@ -449,18 +449,45 @@
   line-height: 1.45;
 }
 .quantity-field {
-  display: flex;
-  gap: 14px;
-  align-items: center;
+  display: grid;
+  position: relative;
+  gap: 6px;
+  margin-block: 18px;
+  font-weight: 700;
 }
 .quantity-field select {
+  appearance: none;
+  width: 100%;
   min-width: 0;
-  min-height: 44px;
-  padding: 8px;
-  background: var(--cream);
-  color: var(--forest);
-  border: 0;
-  border-radius: 4px;
+  min-height: 54px;
+  padding: 10px 48px 10px 14px;
+  background: #fff;
+  color: var(--green);
+  border: 2px solid var(--sage);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+.quantity-field::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  bottom: 24px;
+  width: 11px;
+  height: 11px;
+  border: solid var(--green);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.quantity-field select:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+@media (forced-colors: active) {
+  .quantity-field select { appearance: auto; }
+  .quantity-field::after { display: none; }
 }
 .checkout-totals {
   margin: 12px 0;

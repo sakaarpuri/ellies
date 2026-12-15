@@ -14,7 +14,7 @@ const rupees = new Intl.NumberFormat("en-IN", {
 });
 
 export function ProductCheckout() {
-  const [quantity, setQuantity] = useState<number>(arohiniBundle.quantity);
+  const [quantity, setQuantity] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { subtotal, discount, total } = getArohiniPrice(quantity);
@@ -91,7 +91,7 @@ export function ProductCheckout() {
           One {arohini.size} bottle covers a regular {arohini.courseDaysPerBottle}-day course when taken as directed on the label.
         </p>
         <label className="quantity-field">
-          Quantity{" "}
+          Quantity
           <select
             value={quantity}
             onChange={(e) => setQuantity(Number(e.target.value))}
