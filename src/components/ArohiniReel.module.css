@@ -1,5 +1,6 @@
 .gallery:global(.product-photo-grid) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: end;
   gap: 12px;
 }
 

@@ -13,6 +13,7 @@ export function ArohiniReel({ arch = false }: { arch?: boolean }) {
   const player = useRef<HTMLVideoElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const started = useRef(false);
+  const hovering = useRef(false);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
@@ -35,6 +36,23 @@ export function ArohiniReel({ arch = false }: { arch?: boolean }) {
     return () => observer.disconnect();
   }, []);
 
+  function hoverPreview() {
+    const video = preview.current;
+    if (!video || !video.paused || dialog.current?.open ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    started.current = true;
+    hovering.current = true;
+    video.muted = true;
+    if (video.ended) video.currentTime = 0;
+    void video.play().catch(() => setPlaying(false));
+  }
+
+  function leavePreview() {
+    // Leaving the arch should only stop playback started by hovering.
+    if (hovering.current) preview.current?.pause();
+    hovering.current = false;
+  }
+
   function watch() {
     started.current = true;
     preview.current?.pause();
@@ -50,10 +68,12 @@ export function ArohiniReel({ arch = false }: { arch?: boolean }) {
   return (
     <>
       {arch ? (
-        <div className={styles.arch}>
+        <div className={styles.arch}
+          onPointerEnter={event => { if (event.pointerType === "mouse") hoverPreview(); }}
+          onPointerLeave={leavePreview}>
           <button type="button" aria-label="Watch the Arohini herbs film with sound, 18 seconds"
             aria-haspopup="dialog" onClick={watch} className={styles.open}>
-            <Image src={cover} alt="" width={540} height={960} sizes="(max-width: 760px) 30vw, 220px" />
+            <Image src={cover} alt="" width={540} height={960} sizes="(max-width: 760px) 36vw, 246px" />
             <video ref={preview} src={film} muted playsInline preload="none" aria-hidden="true"
               className={playing ? styles.visible : undefined}
               onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}

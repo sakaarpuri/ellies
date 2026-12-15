@@ -211,13 +211,13 @@
 .arohini-herb-photo {
   margin: 0;
   min-width: 0;
-  color: #fff5ef;
+  color: #283c31;
   overflow-wrap: anywhere;
   overflow: hidden;
-  border: 1px solid rgba(255, 245, 239, 0.22);
+  border: 1px solid #dce3d7;
   border-radius: 8px;
   scroll-margin-top: 100px;
-  background: #593341;
+  background: #fff;
 }
 .arohini-herb-photo:target { outline: 2px solid #792641; outline-offset: 3px; }
 .arohini-herb-image { position: relative; aspect-ratio: 3 / 2; }
@@ -228,7 +228,7 @@
   font-size: 1.12rem;
   line-height: 1.2;
 }
-.arohini-herb-photo em { display: block; margin-top: 3px; color: #eed6d7; font-size: 0.75rem; }
+.arohini-herb-photo em { display: block; margin-top: 3px; color: #526a49; font-size: 0.75rem; }
 .arohini-herb-photo figcaption p { margin: 7px 0 0; font-size: 0.8rem; line-height: 1.4; }
 .arohini-ingredients {
   font-size: 1rem;
