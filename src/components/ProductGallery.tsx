@@ -29,7 +29,7 @@ export function ProductGallery({ editorial = false }: { editorial?: boolean }) {
               ? photoIndex === 0
                 ? "(max-width: 760px) 38vw, 210px"
                 : "(max-width: 760px) 76vw, (max-width: 1100px) 42vw, 500px"
-              : "(max-width: 760px) 30vw, (max-width: 1100px) 16vw, 220px"}
+              : "(max-width: 760px) 45vw, (max-width: 1100px) 16vw, 220px"}
             priority={!editorial && photoIndex === 0} />
           <span className="photo-expand"><Expand size={16} aria-hidden="true" /></span>
         </button>

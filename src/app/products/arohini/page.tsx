@@ -3,7 +3,7 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { arohini, arohiniBotanicals, arohiniBundleMessage, arohiniFaqs, arohiniPhotos } from "@/lib/products";
 import { absoluteUrl, breadcrumbJsonLd, pageMetadata, webPageJsonLd } from "@/lib/seo";
 import { JsonLdScript } from "@/components/JsonLd";
-import { ArohiniIntroduction } from "@/components/ArohiniIntroduction";
+import { ArohiniDetails } from "@/components/ArohiniIntroduction";
 import { ArohiniHerbs } from "@/components/ArohiniHerbs";
 
 export const metadata = pageMetadata({
@@ -20,42 +20,49 @@ export default function ArohiniPage() {
     <>
       <section className="product-layout product-light">
         <div className="product-copy">
-          <p className="eyebrow sage">
-            Ellie&apos;s Botanics · Women&apos;s wellness 40+
-          </p>
-          <h1>Arohini</h1>
-          <ArohiniIntroduction />
-          <dl className="product-facts">
-            <div>
-              <dt>Format</dt>
-              <dd>Botanical elixir</dd>
-            </div>
-            <div>
-              <dt>Pack size</dt>
-              <dd>{arohini.size}</dd>
-            </div>
-            <div>
-              <dt>Botanicals</dt>
-              <dd>Seven</dd>
-            </div>
-            <div>
-              <dt>Course duration</dt>
-              <dd>{arohini.courseDaysPerBottle} days per bottle</dd>
-            </div>
-            <div className="product-formulation">
-              <dt>Formulation</dt>
-              <dd>{arohini.formulation}</dd>
-            </div>
-          </dl>
-          <div className="product-price">
-            <strong>₹{arohini.price}</strong>
-            <span>Per bottle · Free delivery within India</span>
+          <div className="product-title">
+            <p className="eyebrow sage">
+              Ellie&apos;s Botanics · Women&apos;s wellness 40+
+            </p>
+            <h1>Arohini</h1>
           </div>
-          <p className="product-small">{arohini.deliveryEstimate}</p>
-          <p className="arohini-bundle-note">{arohiniBundleMessage}</p>
-          <Link className="button primary product-buy" href="/checkout/arohini">
-            Buy Arohini
-          </Link>
+          <div className="product-order">
+            <p className="product-introduction">{arohini.description}</p>
+            <div className="product-price">
+              <strong>₹{arohini.price}</strong>
+              <span>Per bottle · Free delivery within India</span>
+            </div>
+            <p className="product-small">{arohini.deliveryEstimate}</p>
+            <p className="arohini-bundle-note">{arohiniBundleMessage}</p>
+            <Link className="button primary product-buy" href="/checkout/arohini">
+              Buy Arohini
+            </Link>
+          </div>
+          <div className="product-details">
+            <ArohiniDetails />
+            <dl className="product-facts">
+              <div>
+                <dt>Format</dt>
+                <dd>Botanical elixir</dd>
+              </div>
+              <div>
+                <dt>Pack size</dt>
+                <dd>{arohini.size}</dd>
+              </div>
+              <div>
+                <dt>Botanicals</dt>
+                <dd>Seven</dd>
+              </div>
+              <div>
+                <dt>Course duration</dt>
+                <dd>{arohini.courseDaysPerBottle} days per bottle</dd>
+              </div>
+              <div className="product-formulation">
+                <dt>Formulation</dt>
+                <dd>{arohini.formulation}</dd>
+              </div>
+            </dl>
+          </div>
         </div>
         <div className="product-media">
           <ProductGallery />

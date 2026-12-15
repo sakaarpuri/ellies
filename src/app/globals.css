@@ -128,7 +128,6 @@
     gap: 32px;
     margin-top: 0;
   }
-  .product-photo-grid:not(.product-photo-grid-editorial) { gap: 14px; }
 }
 
 .product-layout,
@@ -164,12 +163,15 @@
   font-size: 3.5rem;
   max-width: none;
 }
-.product-copy > p:not(.eyebrow),
+.product-order > .product-small,
 .product-guidance p,
 .home-product p {
   max-width: 52ch;
   margin-bottom: 16px;
 }
+.product-order .product-introduction { margin-bottom: 22px; }
+.product-details .arohini-benefits { margin-top: 32px; }
+.product-details .product-facts { margin-bottom: 0; }
 .product-subtitle {
   font-size: 1.3rem;
   color: var(--sage);
@@ -660,6 +662,42 @@
   }
 }
 
+@media (max-width: 760px) {
+  /* Keep a single player and photo gallery across both layouts. */
+  .product-layout.product-light {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "title title"
+      "film film"
+      "order order"
+      "bottle model"
+      "details details"
+      "herbs herbs";
+    gap: 22px 14px;
+    padding-block: 28px 36px;
+  }
+  .product-layout .product-copy, .product-layout .product-media { display: contents; }
+  .product-title { grid-area: title; }
+  .product-title h1 { margin-bottom: 0; }
+  .product-order { grid-area: order; }
+  .product-details { grid-area: details; }
+  .product-layout .arohini-herb-stories { grid-area: herbs; }
+  .product-layout .product-photo-tile:first-child { grid-area: bottle; }
+  .product-layout .product-photo-tile:nth-child(2) { grid-area: model; }
+  .product-order .product-introduction { font-size: 1.125rem; line-height: 1.5; margin-bottom: 16px; }
+  .product-order .product-price { gap: 4px 14px; margin-bottom: 0; }
+  .product-order .product-small { margin: 10px 0 12px; }
+  .product-details .arohini-benefits {
+    margin-top: 4px;
+    font-size: 0.95rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+    padding-left: 17px;
+  }
+}
+@media (max-width: 359px) {
+  .product-details .arohini-benefits { grid-template-columns: 1fr; }
+}
 @media (max-width: 400px) {
   .arohini-benefits { grid-template-columns: minmax(0, 1fr); }
 }

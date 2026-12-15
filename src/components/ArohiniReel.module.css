@@ -131,6 +131,16 @@ body:has(.dialog[open]) { overflow: hidden; }
   .watch { font-size: 13px; gap: 11px; }
   .portrait { width: 42px; height: 42px; }
 }
+@media (max-width: 760px) {
+  .gallery:global(.product-photo-grid) { display: contents; }
+  .gallery > :global(.product-photo-tile) { aspect-ratio: 17 / 24; }
+  .gallery > .arch {
+    grid-area: film;
+    width: min(180px, 55vw);
+    justify-self: center;
+  }
+}
+
 @container (max-width: 405px) {
   .sound { font-size: 10px; padding-inline: 4px; left: 3px; }
   .arch .pause { right: 3px; width: 28px; height: 28px; }

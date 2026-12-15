@@ -73,7 +73,7 @@ export function ArohiniReel({ arch = false }: { arch?: boolean }) {
           onPointerLeave={leavePreview}>
           <button type="button" aria-label="Watch the Arohini herbs film with sound, 18 seconds"
             aria-haspopup="dialog" onClick={watch} className={styles.open}>
-            <Image src={cover} alt="" width={540} height={960} sizes="(max-width: 760px) 36vw, 246px" />
+            <Image src={cover} alt="" width={540} height={960} sizes="(max-width: 760px) 180px, 246px" />
             <video ref={preview} src={film} muted playsInline preload="none" aria-hidden="true"
               className={playing ? styles.visible : undefined}
               onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
