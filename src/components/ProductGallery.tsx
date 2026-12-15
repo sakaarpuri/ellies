@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Expand, X } from "lucide-react";
 
+import { ArohiniReel } from "./ArohiniReel";
+import styles from "./ArohiniReel.module.css";
 import { arohiniPhotos } from "@/lib/products";
 
 export function ProductGallery({ editorial = false }: { editorial?: boolean }) {
@@ -18,7 +20,7 @@ export function ProductGallery({ editorial = false }: { editorial?: boolean }) {
   }, [selected]);
 
   return (
-    <div className={editorial ? "product-photo-grid product-photo-grid-editorial" : "product-photo-grid"} role="group" aria-label="Arohini gallery">
+    <div className={editorial ? "product-photo-grid product-photo-grid-editorial" : `product-photo-grid ${styles.gallery}`} role="group" aria-label="Arohini gallery">
       {arohiniPhotos.map((photo, photoIndex) => (
         <button key={photo.src} className="product-photo-tile" type="button" onClick={() => setSelected(photoIndex)}
           aria-label={`Enlarge photo: ${photo.alt}`} title="Enlarge photo" aria-haspopup="dialog">
@@ -27,11 +29,12 @@ export function ProductGallery({ editorial = false }: { editorial?: boolean }) {
               ? photoIndex === 0
                 ? "(max-width: 760px) 38vw, 210px"
                 : "(max-width: 760px) 76vw, (max-width: 1100px) 42vw, 500px"
-              : "(max-width: 760px) calc((100vw - 52px) / 2), (max-width: 1100px) 24vw, 330px"}
+              : "(max-width: 760px) 30vw, (max-width: 1100px) 16vw, 220px"}
             priority={!editorial && photoIndex === 0} />
           <span className="photo-expand"><Expand size={16} aria-hidden="true" /></span>
         </button>
       ))}
+      {!editorial && <ArohiniReel arch />}
       <dialog ref={dialog} className="product-photo-dialog" aria-label="Enlarged Arohini photo"
         onClose={() => setSelected(null)} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         {selected !== null && (
