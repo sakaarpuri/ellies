@@ -192,7 +192,8 @@
 .arohini-benefits li::marker { color: #792641; }
 .arohini-benefits strong { font-weight: 700; }
 @media (min-width: 761px) and (min-height: 595px) {
-  .product-media { position: sticky; top: 100px; }
+  .product-media { align-self: stretch; }
+  .product-media > .product-photo-grid { position: sticky; top: 100px; }
 }
 .arohini-herb-stories {
   grid-column: 1 / -1;
@@ -230,7 +231,7 @@
   overflow: hidden;
   border: 1px solid #dce3d7;
   border-radius: 8px;
-  scroll-margin-top: 100px;
+  scroll-margin-top: 165px;
   background: #fff;
 }
 .arohini-herb-photo:target { outline: 2px solid #792641; outline-offset: 3px; }
