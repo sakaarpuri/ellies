@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Suspense } from "react";
 import { JsonLdScript } from "@/components/JsonLd";
 import { JournalList } from "@/components/JournalList";
 import { getAllPosts } from "@/lib/wisdom";
@@ -15,7 +13,10 @@ export const metadata: Metadata = pageMetadata({
   path: "/education",
 });
 
-export default function EducationPage() {
+export default async function EducationPage({ searchParams }: {
+  searchParams: Promise<{ category?: string | string[] }>;
+}) {
+  const { category } = await searchParams;
   const posts = getAllPosts();
 
   return (
@@ -24,14 +25,11 @@ export default function EducationPage() {
         <p className="eyebrow">The Journal</p>
         <h1>Practical tips for everyday health.</h1>
         <p>
-          Short, clear reading on herbs, routines, and safe use — written for everyday life, not
-          for specialists.
+          Read about perimenopause, sleep and bone health, or explore our guides to herbs and everyday routines.
         </p>
       </section>
 
-      <Suspense fallback={<div className="journal-list" aria-hidden="true" />}>
-        <JournalList posts={posts} />
-      </Suspense>
+      <JournalList posts={posts} category={typeof category === "string" ? category : undefined} />
 
       <section className="answer-section" aria-labelledby="journal-context-title">
         <div>
@@ -51,9 +49,9 @@ export default function EducationPage() {
           Share a short note through the consultation form and Ellie&apos;s Botanics can follow up
           for professional Ayurvedic guidance.
         </p>
-        <Link className="button secondary" href="/#joint-comfort-check-in">
+        <a className="button secondary" href="/consultation">
           Ask about your situation
-        </Link>
+        </a>
       </section>
 
       <footer className="mini-footer">

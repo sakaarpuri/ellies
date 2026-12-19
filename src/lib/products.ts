@@ -7,11 +7,10 @@ export const arohini = {
   formulation: "Sugar-free, with no artificial sweeteners",
   price: 270,
   size: "200 ml",
-  courseDaysPerBottle: 10,
   image: "/images/arohini.webp",
   path: "/products/arohini",
   deliveryEstimate: "Typically delivered in 7 days within India.",
-  updatedAt: "2026-11-18",
+  updatedAt: "2026-12-19",
 };
 
 export const arohiniBundle = { quantity: 3, discountPercent: 10 } as const;
@@ -27,7 +26,7 @@ export function getArohiniPrice(quantity: number) {
 }
 
 export const arohiniQualityStatement =
-  "Every batch of every ingredient is quality-approved before it goes into Arohini.";
+  "For a question about a specific bottle, include the batch number from the label.";
 
 export const arohiniPhotos = [
   { src: "/images/arohini-arch.webp", alt: "Arohini women's wellness 40+ elixir, 200 ml bottle and box", width: 1036, height: 1518 },
@@ -44,12 +43,16 @@ export const arohiniFaqs = [
     answer: "Arohini combines Shatavari, Moringa, Ashoka, Guduchi, Amalaki, Brahmi and Ashwagandha. Follow the full ingredient information and directions on your bottle.",
   },
   {
-    question: "How is ingredient quality checked?",
-    answer: `${arohiniQualityStatement} For questions about the ingredients or your bottle's batch, contact support@elliesbotanics.com with the batch number.`,
+    question: "How can I ask about a batch?",
+    answer: `${arohiniQualityStatement} Email support@elliesbotanics.com.`,
   },
   {
     question: "How should I use Arohini?",
     answer: "Follow the directions and warnings on your bottle, or the advice of your qualified practitioner. Do not exceed the labelled dose. If you take medication or have a health condition, check with your practitioner before use.",
+  },
+  {
+    question: "Can I return an order or ask for a refund?",
+    answer: "Email support@elliesbotanics.com with your order reference and what happened. Please contact us before sending anything back. See Shipping, returns and refunds for help with your order.",
   },
   {
     question: "What happens after I order?",
@@ -62,11 +65,9 @@ export const arohiniFaqs = [
 ] as const;
 
 export const arohiniPackHighlights = [
-  "Hormonal harmony",
-  "Energy & vitality",
-  "Bone & joint health",
-  "Emotional wellbeing",
-  "Cognitive wellness",
+  "Seven botanicals",
+  "Sugar-free",
+  "No artificial sweeteners",
 ] as const;
 
 export const arohiniBotanicals = [
@@ -74,7 +75,7 @@ export const arohiniBotanicals = [
     name: "Shatavari",
     latin: "Asparagus racemosus",
     alt: "Shatavari roots and fine green foliage",
-    use: "Nourishment in women’s wellness routines.",
+    use: "A climbing asparagus with clusters of tuberous roots.",
   },
   {
     name: "Moringa",
@@ -86,30 +87,30 @@ export const arohiniBotanicals = [
     name: "Ashoka",
     latin: "Saraca asoca",
     alt: "A cluster of orange and yellow ashoka flowers",
-    use: "Bark used in Ayurvedic women’s care.",
+    use: "An evergreen tree with clusters of orange-red flowers.",
   },
   {
     name: "Guduchi",
     latin: "Tinospora cordifolia",
     alt: "Heart-shaped green leaves of the guduchi vine",
-    use: "Included in Ayurvedic tonics for vitality.",
+    use: "A climbing vine with heart-shaped leaves.",
   },
   {
     name: "Amalaki",
     latin: "Phyllanthus emblica",
     alt: "Pale green amalaki fruits with faint ridges",
-    use: "Indian gooseberry used for digestive wellbeing.",
+    use: "Also called amla or Indian gooseberry.",
   },
   {
     name: "Brahmi",
     latin: "Bacopa monnieri",
     alt: "Brahmi stems with small green leaves and white flowers",
-    use: "Used in Ayurvedic routines for memory.",
+    use: "A creeping herb with small, fleshy leaves.",
   },
   {
     name: "Ashwagandha",
     latin: "Withania somnifera",
     alt: "Ashwagandha roots, broad green leaves and orange berries",
-    use: "Used for stress support and restful sleep.",
+    use: "A shrub with small red berries in papery husks.",
   },
 ] as const;

@@ -3,21 +3,21 @@ import { ConsultationIntakeForm } from "@/components/ConsultationIntakeForm";
 import { doctor } from "@/lib/site";
 
 const expectations = [
-  "Fill the short form below — two minutes",
-  "Submit your request so the team receives it securely",
-  "We call you back to arrange the consultation",
+  "Tell us what you would like to discuss",
+  "Choose a callback or start a WhatsApp chat",
+  "Arrange a time with our team",
 ];
 
 export function ConsultationIntakeSection() {
   return (
     <section
-      id="joint-comfort-check-in"
+      id="consultation"
       className="intake-section"
       aria-labelledby="intake-title"
     >
       <div className="intake-intro">
         <p className="eyebrow">Free Ayurvedic Consultation</p>
-        <h2 id="intake-title">Speak with a qualified Ayurvedic doctor.</h2>
+        <h1 id="intake-title">Speak with an Ayurvedic doctor.</h1>
         <p>
           Share what is bothering you, whether it is fatigue, joint pain,
           menopause-related changes or any other health concern. Our team will

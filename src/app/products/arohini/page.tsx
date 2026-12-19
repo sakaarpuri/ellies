@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { ProductOrder } from "@/components/BottleQuantity";
 import { ProductGallery } from "@/components/ProductGallery";
-import { arohini, arohiniBotanicals, arohiniBundleMessage, arohiniFaqs, arohiniPhotos } from "@/lib/products";
-import { absoluteUrl, breadcrumbJsonLd, pageMetadata, webPageJsonLd } from "@/lib/seo";
+import { arohini, arohiniBotanicals, arohiniFaqs, arohiniPhotos } from "@/lib/products";
+import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, pageMetadata, webPageJsonLd } from "@/lib/seo";
 import { JsonLdScript } from "@/components/JsonLd";
 import { ArohiniDetails } from "@/components/ArohiniIntroduction";
 import { ArohiniHerbs } from "@/components/ArohiniHerbs";
@@ -30,13 +31,10 @@ export default function ArohiniPage() {
             <p className="product-introduction">{arohini.description}</p>
             <div className="product-price">
               <strong>₹{arohini.price}</strong>
-              <span>Per bottle · Free delivery within India</span>
+              <span>Per 200 ml bottle · Free delivery within India</span>
             </div>
             <p className="product-small">{arohini.deliveryEstimate}</p>
-            <p className="arohini-bundle-note">{arohiniBundleMessage}</p>
-            <Link className="button primary product-buy" href="/checkout/arohini">
-              Buy Arohini
-            </Link>
+            <ProductOrder />
           </div>
           <div className="product-details">
             <ArohiniDetails />
@@ -53,10 +51,6 @@ export default function ArohiniPage() {
                 <dt>Botanicals</dt>
                 <dd>Seven</dd>
               </div>
-              <div>
-                <dt>Course duration</dt>
-                <dd>{arohini.courseDaysPerBottle} days per bottle</dd>
-              </div>
               <div className="product-formulation">
                 <dt>Formulation</dt>
                 <dd>{arohini.formulation}</dd>
@@ -72,25 +66,21 @@ export default function ArohiniPage() {
       <section className="product-guidance">
         <div>
           <p className="eyebrow sage">A thoughtful routine</p>
-          <h2>Wellbeing is more than one bottle.</h2>
+          <h2>Before you take Arohini</h2>
           <p>
-            Arohini belongs alongside a balanced diet, regular activity, restful
-            sleep and appropriate medical care. It is not a replacement for
-            prescribed treatment.
+            Read the directions and warnings on the bottle. If you take medicines or have a health condition, ask your doctor before use. Do not replace prescribed treatment with Arohini.
           </p>
-          <Link href="/education" className="text-link">
-            Explore herbal wisdom
+          <Link href="/education/menopause-appointment" className="text-link">
+            Prepare for a menopause appointment
           </Link>
           <div className="menopause-guidance">
             <h3>Questions before or after menopause?</h3>
             <p>
-              Looking for relief from fatigue, joint pain or other symptoms?
-              Speak with a qualified practitioner about what you are experiencing
-              and the care options that may suit you.
+              Talk to a qualified practitioner about changes you have noticed and whether a herbal product fits your routine.
             </p>
-            <Link href="/#joint-comfort-check-in" className="text-link">
+            <a href="/consultation" className="text-link">
               Request a consultation
-            </Link>
+            </a>
           </div>
         </div>
         <div className="product-questions" aria-labelledby="arohini-questions-title">
@@ -101,6 +91,7 @@ export default function ArohiniPage() {
               <p>{answer}</p>
             </details>
           ))}
+          <p><Link href="/shipping-returns">Shipping, returns and refunds</Link></p>
           <Link href="/contact" className="text-link">Ask us about Arohini</Link>
         </div>
       </section>
@@ -111,6 +102,7 @@ export default function ArohiniPage() {
             mainEntity: { "@id": `${absoluteUrl(arohini.path)}#product` },
             dateModified: arohini.updatedAt,
           },
+          faqJsonLd([...arohiniFaqs]),
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
             { name: "Arohini", path: arohini.path },

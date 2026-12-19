@@ -51,7 +51,6 @@ export function pageMetadata({
   return {
     title,
     description,
-    keywords: site.keywords,
     alternates: {
       canonical,
     },

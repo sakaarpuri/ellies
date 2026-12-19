@@ -6,8 +6,8 @@ date: "2026-07-08"
 lastUpdated: "2026-07-10"
 category: "Ingredients & Traditions"
 readingTime: "5 min read"
-heroImage: "https://images.pexels.com/photos/5378790/pexels-photo-5378790.jpeg?auto=compress&cs=tinysrgb&w=1600"
-heroImageAlt: "Natural skincare cream texture with botanical ingredients on a warm surface"
+heroImage: "/images/pexels-5378790.webp"
+heroImageAlt: "Small oil bottle beside yellow flowers and green leaves"
 draft: false
 ---
 

@@ -1,4 +1,4 @@
-export const genderOptions = ["Male", "Female"] as const;
+export const genderOptions = ["Male", "Female", "Non-binary", "Other"] as const;
 
 export function readConsultationDetails(body: Record<string, unknown>) {
   const concern = typeof body.concern === "string" ? body.concern.trim() : "";
@@ -11,7 +11,7 @@ export function readConsultationDetails(body: Record<string, unknown>) {
     typeof age !== "string" ||
     (!/^[1-9]\d{0,2}$/.test(age) || Number(age) > 120) ||
     typeof gender !== "string" ||
-    !genderOptions.some((option) => option === gender)
+    (gender !== "" && !genderOptions.some((option) => option === gender))
   ) {
     return null;
   }

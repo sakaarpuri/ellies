@@ -6,7 +6,7 @@ date: "2026-06-13"
 lastUpdated: "2026-07-10"
 category: "Ayurveda & Daily Wellness"
 readingTime: "7 min read"
-heroImage: "https://images.pexels.com/photos/8330249/pexels-photo-8330249.jpeg?auto=compress&cs=tinysrgb&w=1600"
+heroImage: "/images/pexels-8330249.webp"
 heroImageAlt: "Herbal tea and dried botanicals arranged in small bowls on a wooden tray"
 draft: false
 ---

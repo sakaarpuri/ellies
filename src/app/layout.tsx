@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DM_Sans, Marcellus } from "next/font/google";
+import { BottleProvider } from "@/components/BottleQuantity";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { JsonLdScript } from "@/components/JsonLd";
@@ -34,7 +35,6 @@ export const metadata: Metadata = {
     template: "%s | Ellie's Botanics",
   },
   description: defaultMetadata.description,
-  keywords: defaultMetadata.keywords,
   alternates: defaultMetadata.alternates,
   openGraph: defaultMetadata.openGraph,
   twitter: defaultMetadata.twitter,
@@ -61,7 +61,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main">{children}</main>
+        <main id="main"><BottleProvider>{children}</BottleProvider></main>
         <SiteFooter />
         <JsonLdScript data={[organizationJsonLd(), websiteJsonLd()]} />
       </body>

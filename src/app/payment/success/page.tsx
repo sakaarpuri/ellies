@@ -69,6 +69,8 @@ export default async function PaymentSuccessPage({
       )}
       <div className="payment-actions">
         <a href={`mailto:${site.email}`}>{site.email}</a>
+        <Link href="/shipping-returns">Order help</Link>
+        {receipt?.paid && receipt.type === "product" && <Link href={arohini.path}>Order Arohini again</Link>}
         <Link className="button primary" href="/">
           Return home
         </Link>

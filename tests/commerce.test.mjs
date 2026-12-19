@@ -158,6 +158,10 @@ test("verified product payments persist and queue customer/admin confirmation on
   assert.match(customer.html, /Your Arohini order is confirmed/);
   assert.match(customer.html, /Total paid/);
   assert.match(customer.html, /Delivering to/);
+  for (const url of ["https://elliesbotanics.com/shipping-returns", "https://elliesbotanics.com/products/arohini"]) {
+    assert.ok(customer.html.includes(url));
+    assert.ok(event.customerConfirmationBody.includes(url));
+  }
   assert.equal(customer.attachments[0].contentType, "image/jpeg");
   assert.ok(Buffer.isBuffer(customer.attachments[0].content));
   assert.ok(customer.html.includes(`src="cid:${customer.attachments[0].cid}"`));
@@ -425,7 +429,7 @@ test("product checkout validates delivery and rejects new consultation charges",
   assert.equal(h.records.size, countBefore);
 });
 
-test("free consultation requests require demographics and retain them privately", async () => {
+test("free consultation requests require consent and age, with optional gender", async () => {
   const h = harness();
   const { POST } = h.load("@/app/api/consultation/lead/route");
   const request = (body) => POST(new Request("http://localhost/api/consultation/lead", {
@@ -454,12 +458,18 @@ test("free consultation requests require demographics and retain them privately"
   assert.ok(h.sent.every((message) => !message.text.includes(lead.concern)));
   assert.equal((await request({ ...lead, age: "", gender: "" })).status, 400);
   assert.equal((await request({ ...lead, age: "" })).status, 400);
-  assert.equal((await request({ ...lead, gender: "" })).status, 400);
+  assert.equal((await request({ ...lead, gender: "" })).status, 200);
+  assert.equal((await request({ ...lead, consent: false })).status, 400);
+  const before = [h.records.size, h.requests.length, h.sent.length];
+  for (const eventType of ["whatsapp_opened", "email_opened"]) {
+    assert.equal((await request({ ...lead, eventType })).status, 400);
+  }
+  assert.deepEqual([h.records.size, h.requests.length, h.sent.length], before);
   assert.equal((await request({ ...lead, age: "121" })).status, 400);
   assert.equal((await request({ ...lead, age: "0" })).status, 400);
   assert.equal((await request({ ...lead, age: "40.5" })).status, 400);
   assert.equal((await request({ ...lead, gender: "Male" })).status, 200);
-  assert.equal((await request({ ...lead, gender: "Non-binary" })).status, 400);
+  assert.equal((await request({ ...lead, gender: "Non-binary" })).status, 200);
   assert.equal((await request({ ...lead, concern: " " })).status, 400);
   assert.equal((await request({ ...lead, gender: "invalid" })).status, 400);
 });

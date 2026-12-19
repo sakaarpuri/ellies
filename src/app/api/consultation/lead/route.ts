@@ -1,14 +1,8 @@
 import { NextResponse } from "next/server";
-import { recordLeadEvent, type LeadEventType } from "@/lib/leads";
+import { recordLeadEvent } from "@/lib/leads";
 import { readConsultationDetails } from "@/lib/consultation-details";
 
 export const runtime = "nodejs";
-
-const allowedEvents = new Set<LeadEventType>([
-  "request_submitted",
-  "whatsapp_opened",
-  "email_opened",
-]);
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -21,11 +15,10 @@ export async function POST(request: Request) {
   if (!body || typeof body !== "object" || Array.isArray(body))
     return NextResponse.json({ ok: false }, { status: 400 });
 
-  const eventType = String(body.eventType || "") as LeadEventType;
   const details = readConsultationDetails(body);
 
   if (
-    !allowedEvents.has(eventType) ||
+    body.eventType !== "request_submitted" ||
     !details ||
     body.consent !== true ||
     String(body.name || "").trim().length < 2 ||
@@ -35,13 +28,13 @@ export async function POST(request: Request) {
     String(body.phone).replace(/\D/g, "").length > 15
   ) {
     return NextResponse.json(
-      { ok: false, error: "Please complete your contact details, age, gender and a description of your problem." },
+      { ok: false, error: "Please complete your contact details, age and a description of your problem." },
       { status: 400 },
     );
   }
 
   const result = await recordLeadEvent({
-    eventType,
+    eventType: "request_submitted",
     name: String(body.name || ""),
     phone: String(body.phone || ""),
     email: String(body.email || ""),

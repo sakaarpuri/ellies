@@ -9,9 +9,9 @@ export function ContactCTA() {
         <h2 id="contact-cta-title">Consultation requests and professional enquiries are welcome.</h2>
       </div>
       <div className="contact-actions">
-        <Link className="button primary" href="/#joint-comfort-check-in">
+        <a className="button primary" href="/consultation">
           Request consultation
-        </Link>
+        </a>
         <a className="button secondary" href={`mailto:${site.email}`}>
           Email Ellie&apos;s Botanics
         </a>

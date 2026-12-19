@@ -11,7 +11,7 @@ import "./preview.css";
 export const metadata: Metadata = {
   title: "Ellie's Botanics | Alternate Design Preview",
   robots: { index: false, follow: false },
-  alternates: { canonical: "https://www.elliesbotanics.com/" },
+  alternates: { canonical: "https://elliesbotanics.com/" },
 };
 
 export default function AlternatePreview() {

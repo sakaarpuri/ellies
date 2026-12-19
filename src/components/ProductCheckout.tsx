@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { BottleSelector, useBottles } from "./BottleQuantity";
 import { CheckoutAddress } from "@/components/CheckoutAddress";
 import { arohini, arohiniBundle, arohiniBundleMessage, getArohiniPrice } from "@/lib/products";
 import { site } from "@/lib/site";
@@ -14,7 +15,7 @@ const rupees = new Intl.NumberFormat("en-IN", {
 });
 
 export function ProductCheckout() {
-  const [quantity, setQuantity] = useState(1);
+  const { quantity } = useBottles();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { subtotal, discount, total } = getArohiniPrice(quantity);
@@ -87,23 +88,7 @@ export function ProductCheckout() {
           </div>
         </div>
         <p className="arohini-bundle-note">{arohiniBundleMessage}</p>
-        <p className="checkout-course">
-          One {arohini.size} bottle covers a regular {arohini.courseDaysPerBottle}-day course when taken as directed on the label.
-        </p>
-        <label className="quantity-field">
-          Quantity
-          <select
-            value={quantity}
-            onChange={(e) => setQuantity(Number(e.target.value))}
-            disabled={busy}
-          >
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <option key={n} value={n}>
-                {n} {n === 1 ? "bottle" : "bottles"} ({n * arohini.courseDaysPerBottle} days)
-              </option>
-            ))}
-          </select>
-        </label>
+        <BottleSelector disabled={busy} />
         <dl className="checkout-totals" aria-live="polite">
           <div>
             <dt>Subtotal</dt>
@@ -125,6 +110,7 @@ export function ProductCheckout() {
           </div>
         </dl>
         <p className="product-small">{arohini.deliveryEstimate}</p>
+        <p className="product-small"><Link href="/shipping-returns" target="_blank" rel="noopener noreferrer">Shipping, returns &amp; refunds</Link></p>
         <p className="product-small">
           For international orders, email{" "}
           <a href={`mailto:${site.email}?subject=International%20Arohini%20order`}>
@@ -133,7 +119,7 @@ export function ProductCheckout() {
           .
         </p>
       </div>
-      <form className="checkout-form" onSubmit={submit}>
+      <form method="post" className="checkout-form" onSubmit={submit}>
         <fieldset disabled={busy}>
           <legend>Contact details</legend>
           <div className="checkout-fields checkout-contact-fields">
@@ -176,8 +162,8 @@ export function ProductCheckout() {
           <label className="checkout-consent">
             <input type="checkbox" name="consent" required />
             <span>
-              I agree to the <Link href="/terms">terms</Link> and{" "}
-              <Link href="/privacy">privacy policy</Link>, and to being
+              I agree to the <Link href="/terms" target="_blank" rel="noopener noreferrer">terms</Link> and{" "}
+              <Link href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy</Link>, and to being
               contacted about this order.
             </span>
           </label>
@@ -195,7 +181,7 @@ export function ProductCheckout() {
               with Meta to measure Facebook and Instagram ads. (Optional)
             </span>
           </label>
-          <p className="checkout-hint">Enter payment details securely on PayU.</p>
+          <p className="checkout-hint">Pay online through PayU. Choose from the available methods on the next screen. Cash on delivery is unavailable at this checkout.</p>
           {error && (
             <p role="alert" className="checkout-error">
               {error}

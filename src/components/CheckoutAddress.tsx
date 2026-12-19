@@ -3,14 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 
 type Area = { locality: string; city: string; state: string };
-type Lookup = { areas: Area[]; unavailable?: boolean };
+type Lookup = { areas: Area[] };
 
 export function CheckoutAddress() {
   const [pin, setPin] = useState("");
   const [lookup, setLookup] = useState<Lookup | null>(null);
   const cityInput = useRef<HTMLInputElement>(null);
   const stateInput = useRef<HTMLInputElement>(null);
-  const localityInput = useRef<HTMLInputElement>(null);
   const suggested = useRef<Partial<Area>>({});
   const validPin = /^[1-9][0-9]{5}$/.test(pin);
 
@@ -37,7 +36,7 @@ export function CheckoutAddress() {
           stateInput.current.value = suggested.current.state = first.state;
         }
       } catch {
-        if (!controller.signal.aborted) setLookup({ areas: [], unavailable: true });
+        if (!controller.signal.aborted) setLookup({ areas: [] });
       }
     }
 
@@ -51,7 +50,6 @@ export function CheckoutAddress() {
     for (const [key, input] of [
       ["city", cityInput.current],
       ["state", stateInput.current],
-      ["locality", localityInput.current],
     ] as const) {
       if (input && input.value === suggested.current[key]) input.value = "";
     }
@@ -59,20 +57,6 @@ export function CheckoutAddress() {
     setLookup(null);
     setPin(nextPin);
   }
-
-  function applyArea(area: Area | undefined) {
-    if (!area || !cityInput.current || !stateInput.current || !localityInput.current) return;
-    cityInput.current.value = area.city;
-    stateInput.current.value = area.state;
-    localityInput.current.value = area.locality;
-    suggested.current = area;
-  }
-
-  const areas = lookup?.areas ?? [];
-  const firstArea = areas[0];
-  const sharedRegion = firstArea && areas.every(
-    ({ city, state }) => city === firstArea.city && state === firstArea.state,
-  );
 
   return (
     <div className="checkout-fields">
@@ -91,34 +75,11 @@ export function CheckoutAddress() {
             aria-describedby="checkout-pin-help"
           />
         </label>
-        <p
-          id="checkout-pin-help"
-          className={firstArea ? "sr-only" : "checkout-hint checkout-pin-status"}
-          role="status"
-        >
-          {!validPin
-            ? "Enter six digits for area suggestions."
-            : !lookup
-              ? "Finding delivery areas…"
-              : lookup.unavailable
-                ? "Suggestions are temporarily unavailable. Enter your address below."
-                : areas.length === 0
-                  ? "No areas found for this PIN code. Enter your address below."
-                  : "Delivery area suggestions available."}
+        <p id="checkout-pin-help" className="checkout-hint checkout-pin-status" role="status">
+          {!validPin ? "Enter your six-digit PIN code." : !lookup ? "Checking PIN code…"
+            : lookup.areas.length ? "Check your city and state below. Both can be edited."
+            : "Enter your city and state below."}
         </p>
-        {areas.length > 0 && (
-          <label>
-            Suggested areas
-            <select key={pin} defaultValue="" onChange={(event) => applyArea(areas[parseInt(event.target.value, 10)])}>
-              <option value="">Choose your area</option>
-              {areas.map(({ locality, city, state }, index) => (
-                <option key={`${locality}|${city}|${state}`} value={index}>
-                  {sharedRegion ? locality : `${locality} · ${city}, ${state}`}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
       </div>
       <label className="checkout-street">
         Flat / house number and building
@@ -126,7 +87,7 @@ export function CheckoutAddress() {
       </label>
       <label className="checkout-street">
         Street, area or locality (optional)
-        <input ref={localityInput} name="addressLine2" autoComplete="shipping address-line2" maxLength={120} />
+        <input name="addressLine2" autoComplete="shipping address-line2" maxLength={120} />
       </label>
       <label>
         City / town

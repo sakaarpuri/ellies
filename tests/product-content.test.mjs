@@ -11,6 +11,13 @@ const productModule = { exports: {} };
 new Function("module", "exports", output)(productModule, productModule.exports);
 const { arohini, arohiniPhotos, arohiniFaqs, arohiniBotanicals, arohiniPackHighlights } = productModule.exports;
 
+test("Bottle choices use the same discount for each complete set of three", () => {
+  const { getArohiniPrice } = productModule.exports;
+  for (const [i, expected] of [270, 540, 729, 999, 1269, 1458].entries()) {
+    assert.equal(getArohiniPrice(i + 1).total, expected);
+  }
+});
+
 test("Arohini galleries contain the packshot and model photo", () => {
   assert.equal(arohiniPhotos.length, 2);
   assert.equal(new Set(arohiniPhotos.map(photo => photo.src)).size, 2);
@@ -23,7 +30,7 @@ test("Arohini galleries contain the packshot and model photo", () => {
   }
 });
 
-test("All seven botanicals have a unique gallery image and a traditional use caption", () => {
+test("All seven botanicals have a unique gallery image and a botanical caption", () => {
   assert.equal(new Set(arohiniBotanicals.map(({ name }) => name)).size, 7);
   for (const herb of arohiniBotanicals) {
     assert(fs.existsSync(path.join("public", "images", `arohini-herb-${herb.name.toLowerCase()}.webp`)));
@@ -37,7 +44,8 @@ test("Product answers match the sale price and the seven named botanicals", () =
   const answers = arohiniFaqs.map(faq => faq.answer).join(" ");
   assert(answers.includes(`Rs.${arohini.price}`));
   assert.equal(arohiniBotanicals.length, 7);
-  assert.equal(arohiniPackHighlights.length, 5);
+  assert.ok(arohiniPackHighlights.includes("Sugar-free"));
+  assert.doesNotMatch([...arohiniPackHighlights, answers].join(" "), /hormonal harmony|quality-approved|relief from/i);
   for (const { name } of arohiniBotanicals) assert(answers.includes(name));
   assert.doesNotMatch(answers, /international/i);
   assert(!/certified|safe for everyone|clinically proven/i.test(answers));

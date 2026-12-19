@@ -9,6 +9,7 @@ const footerLinks = [
   { label: "Journal", href: "/education" },
   { label: "Editorial Standards", href: "/editorial-standards" },
   { label: "Medical Disclaimer", href: "/medical-disclaimer" },
+  { label: "Shipping, returns & refunds", href: "/shipping-returns" },
   { label: "Contact", href: "/contact" },
 ];
 

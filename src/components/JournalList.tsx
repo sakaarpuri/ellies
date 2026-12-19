@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import type { CSSProperties } from "react";
 import { BotanicalImage } from "@/components/BotanicalImage";
 
@@ -16,19 +13,20 @@ type JournalPost = {
 
 type JournalListProps = {
   posts: JournalPost[];
+  category?: string;
 };
 
 const categories = [
   { label: "All", value: "all" },
+  { label: "Women 40+", value: "Women 40+" },
   { label: "Herbal Basics", value: "Herbal Basics" },
   { label: "Daily Wellness", value: "Ayurveda & Daily Wellness" },
   { label: "Safe Use", value: "Safe Use & Responsible Care" },
   { label: "Ingredients", value: "Ingredients & Traditions" },
 ];
 
-export function JournalList({ posts }: JournalListProps) {
-  const searchParams = useSearchParams();
-  const selectedCategory = searchParams.get("category") ?? "all";
+export function JournalList({ posts, category }: JournalListProps) {
+  const selectedCategory = categories.find(item => item.value === category)?.value ?? "all";
   const visiblePosts =
     selectedCategory === "all"
       ? posts
@@ -40,6 +38,7 @@ export function JournalList({ posts }: JournalListProps) {
         {categories.map((category) => (
           <Link
             key={category.value}
+            aria-current={selectedCategory === category.value ? "page" : undefined}
             className={selectedCategory === category.value ? "active" : ""}
             href={
               category.value === "all"
@@ -68,7 +67,7 @@ export function JournalList({ posts }: JournalListProps) {
               </small>
             </span>
             <figure>
-              <BotanicalImage src={post.heroImage} alt={post.heroImageAlt} />
+              <BotanicalImage src={post.heroImage} alt={post.heroImageAlt} sizes="(max-width: 760px) 26vw, 190px" />
             </figure>
           </Link>
         ))}

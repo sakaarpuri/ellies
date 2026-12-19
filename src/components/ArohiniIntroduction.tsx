@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { arohini, arohiniBotanicals, arohiniPackHighlights, arohiniQualityStatement } from "@/lib/products";
 
 export function ArohiniIntroduction({ onHomePage = false }: { onHomePage?: boolean }) {
@@ -14,11 +14,11 @@ export function ArohiniIntroduction({ onHomePage = false }: { onHomePage?: boole
 export function ArohiniDetails({ onHomePage = false }: { onHomePage?: boolean }) {
   return (
     <>
-      <ul className="arohini-benefits" aria-label="Arohini wellness highlights">
+      {onHomePage && <ul className="arohini-benefits" aria-label="Arohini details">
         {arohiniPackHighlights.map((highlight) => <li key={highlight}><strong>{highlight}</strong></li>)}
-      </ul>
+      </ul>}
       <p className="arohini-ingredients">
-        <strong>Seven key botanicals</strong>
+        <strong>{onHomePage ? "Inside Arohini" : "Seven key botanicals"}</strong>
         {arohiniBotanicals.map(({ name }, index) => {
           const hash = `#ingredient-${name.toLowerCase()}`;
           return (
@@ -30,8 +30,9 @@ export function ArohiniDetails({ onHomePage = false }: { onHomePage?: boolean })
         })}.
       </p>
       <div className="arohini-quality">
-        <ShieldCheck size={24} aria-hidden="true" />
-        <p><strong>Quality in every ingredient.</strong>{arohiniQualityStatement}</p>
+        <MessageCircle size={24} aria-hidden="true" />
+        <p><strong>Questions about the label?</strong>
+          <a href="mailto:support@elliesbotanics.com?subject=Arohini%20ingredients">Ask us about ingredients or directions</a> before you buy. {arohiniQualityStatement}</p>
       </div>
     </>
   );

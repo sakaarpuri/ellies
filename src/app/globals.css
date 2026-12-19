@@ -2354,3 +2354,43 @@ h3 {
     font-size: 1rem;
   }
 }
+
+/* Keep price and action together across desktop and mobile. */
+.bottle-order {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bottle-order .quantity-field { flex: 1 0 190px; margin: 0; }
+.bottle-order .quantity-field select { font-size: 1rem; padding-right: 36px; }
+.bottle-order .product-buy { min-height: 54px; flex: 1 1 auto; padding-inline: 14px; }
+.bundle-choice { cursor: pointer; text-align: left; margin-bottom: 12px; }
+.bundle-choice:hover { text-decoration: underline; }
+.purchase-info { font-size: .89rem; margin: 12px 0 0; line-height: 1.6; }
+.purchase-info a, .arohini-quality a, .article-body a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.product-light .arohini-benefits { grid-template-columns: 1fr; gap: 5px; font-size: 1rem; }
+.product-details .arohini-ingredients { margin-top: 22px; }
+.product-details .product-facts { margin-top: 12px; }
+.article-meta { row-gap: 6px; }
+@media (min-width: 360px) and (max-width: 760px) {
+  .product-order .bottle-order { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; }
+  .product-order .bottle-order .product-buy { min-width: 0; padding-inline: 5px; font-size: .74rem; white-space: normal; text-align: center; }
+  .bottle-order .quantity-field select { padding-left: 8px; padding-right: 24px; font-size: 16px; }
+  .bottle-order .quantity-field::after { right: 12px; width: 9px; height: 9px; }
+}
+.intake-form .form-actions { gap: 12px; grid-template-columns: 1fr; }
+.intake-form .form-note { font-size: .875rem; line-height: 1.5; }
+.intake-form .consent-row span { font-weight: 500; font-size: .89rem; letter-spacing: normal; text-transform: none; line-height: 1.45; }
+.intake-intro h1, .legal-page h1 { font-size: clamp(2.15rem,4.4vw,3.7rem); }
+.legal-page h2 { font-size: clamp(1.4rem,2.5vw,2rem); margin: 1.2em 0 .4em; }
+.legal-page, .intake-card, .contact-page-grid a { overflow-wrap: anywhere; }
+.consult-card { scroll-margin-top: 100px; }
+.footer-links { color: rgba(246,241,234,.84); }
+@media (max-width: 480px) {
+  .bottle-order .quantity-field, .bottle-order .product-buy { flex-basis: 100%; }
+  .product-light .product-details .arohini-benefits { margin-top: 8px; }
+}

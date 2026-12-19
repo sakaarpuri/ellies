@@ -6,8 +6,8 @@ date: "2026-06-14"
 lastUpdated: "2026-07-10"
 category: "Ingredients & Traditions"
 readingTime: "7 min read"
-heroImage: "https://images.pexels.com/photos/672051/pexels-photo-672051.jpeg?auto=compress&cs=tinysrgb&w=1600"
-heroImageAlt: "Clear glass bottles of botanical oil with fresh flowers on woven cloth"
+heroImage: "/images/pexels-672051.webp"
+heroImageAlt: "Botanical oil in a glass bottle beside fresh flowers"
 draft: false
 ---
 

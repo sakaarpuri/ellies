@@ -11,7 +11,7 @@ const ribbonImages = [
   {
     label: "Preparation",
     src: imagery.oils,
-    alt: "Clear glass bottles of botanical oil with fresh flowers",
+    alt: "A small bottle of botanical oil beside purple flowers",
   },
   {
     label: "Daily ritual",

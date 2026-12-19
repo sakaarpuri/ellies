@@ -6,8 +6,8 @@ date: "2026-06-15"
 lastUpdated: "2026-07-10"
 category: "Safe Use & Responsible Care"
 readingTime: "8 min read"
-heroImage: "https://images.pexels.com/photos/10083955/pexels-photo-10083955.jpeg?auto=compress&cs=tinysrgb&w=1600"
-heroImageAlt: "Dried herbs, flowers, and botanical ingredients arranged on neutral fabric"
+heroImage: "/images/pexels-10083955.webp"
+heroImageAlt: "Two small bowls of dried herbs on a wooden tray"
 draft: false
 ---
 

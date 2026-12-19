@@ -81,13 +81,13 @@ export function MetaConsent() {
       </button>
       {india && eligible && choice === null && !editing && (
         <span className={styles.info}>
-          We use advertising cookies. <a href="/privacy#meta-cookies">Learn more</a>
+          We use advertising cookies. <button className={styles.settings} type="button" onClick={() => choose("decline")}>Decline</button>{" · "}<a href="/privacy#meta-cookies">Learn more</a>
         </span>
       )}
       {(editing || (eligible && india === false && choice === null && !dismissed)) && (
         <aside className={styles.notice} aria-label="Advertising cookies">
           <p>
-            Allow advertising cookies to measure ad performance and personalise ads?{" "}
+            Allow cookies to measure and personalise ads?{" "}
             <a href="/privacy#meta-cookies">Privacy policy</a>
           </p>
           <div>

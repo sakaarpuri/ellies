@@ -32,8 +32,7 @@ export default function PrivacyPage() {
         <p>
           For purchases, we collect your delivery address, order details and
           payment reference to process the order and provide updates.
-          Consultation requests require your age and gender, alongside the health
-          concern you choose to describe. Records are stored privately through our hosting provider and
+          For a consultation we ask for contact details, age and a brief description of your concern. Gender is optional. Records are stored privately through our hosting provider and
           Google Sheets, and authorised administrators use them to respond.
           Email confirmations and service notifications may be sent through
           our business email provider. Card and payment credentials are handled by the payment
@@ -42,6 +41,17 @@ export default function PrivacyPage() {
         <p>
           We use information for communication, site improvement, and record
           keeping. We do not sell personal information.
+        </p>
+        <h2>WhatsApp and consultation records</h2>
+        <p>
+          Opening WhatsApp starts a separate chat with a suggested greeting. We do not submit your
+          form entries when you open the chat. Messages you choose to send are handled by
+          WhatsApp and our team. See the <a href="https://www.whatsapp.com/legal/privacy-policy">WhatsApp privacy policy</a>.
+        </p>
+        <p>
+          To ask how long we keep your information, request access, correction or deletion,
+          or withdraw consultation consent, email <a href="mailto:support@elliesbotanics.com">support@elliesbotanics.com</a>.
+          Include a way for us to identify your request. Please leave health details out of the subject line.
         </p>
         <h2>Site visits</h2>
         <p>

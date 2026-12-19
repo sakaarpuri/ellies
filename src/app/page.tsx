@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BotanicalCollage } from "@/components/BotanicalCollage";
 import { BotanicalRibbon } from "@/components/BotanicalRibbon";
-import { ConsultationIntakeSection } from "@/components/ConsultationIntakeSection";
+import { Leaf, Check } from "lucide-react";
 import { JsonLdScript } from "@/components/JsonLd";
 import { getFeaturedPosts } from "@/lib/wisdom";
 import { consultation, doctor, site } from "@/lib/site";
@@ -20,9 +20,9 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const ancientPoints = [
-  { glyph: "रि", text: "Simple daily routines that fit real life" },
-  { glyph: "प्र", text: "Home preparations — teas, powders, and oils" },
-  { glyph: "सं", text: "Care that suits your age, season, and routine" },
+  { text: "Simple daily routines that fit real life" },
+  { text: "Home preparations — teas, powders, and oils" },
+  { text: "Care that suits your age, season, and routine" },
 ];
 
 const modernPoints = [
@@ -38,21 +38,20 @@ export default function Home() {
     <>
       <section className="hero-shell">
         <div className="hero-copy">
-          <p className="eyebrow">Ayurvedic Healthcare</p>
+          <p className="eyebrow">Ellie’s Botanics · Ayurveda</p>
           <h1>
-            Rooted in <span>ancient</span> wisdom. Built for modern health.
+            Ayurvedic wellness for women <span>40+</span>
           </h1>
           <p>
-            Herbal knowledge you can question, check, and trust — from the
-            tradition that has practiced it longest.
+            Explore Arohini, our seven-botanical elixir, or speak with an Ayurvedic doctor about the changes you’re experiencing.
           </p>
           <div className="hero-actions">
-            <Link className="button primary" href="/#joint-comfort-check-in">
-              Start with a question
+            <Link className="button primary" href="/products/arohini">
+              Shop Arohini
             </Link>
-            <Link className="button secondary" href="/education">
-              Read the journal
-            </Link>
+            <a className="button secondary" href="/consultation">
+              Free consultation
+            </a>
           </div>
         </div>
         <BotanicalCollage />
@@ -70,7 +69,7 @@ export default function Home() {
           <ul>
             {ancientPoints.map((point) => (
               <li key={point.text}>
-                <span>{point.glyph}</span>
+                <span aria-hidden="true"><Leaf size={16} /></span>
                 {point.text}
               </li>
             ))}
@@ -82,7 +81,7 @@ export default function Home() {
           <ul>
             {modernPoints.map((point) => (
               <li key={point}>
-                <span>✓</span>
+                <span aria-hidden="true"><Check size={16} /></span>
                 {point}
               </li>
             ))}
@@ -96,7 +95,7 @@ export default function Home() {
         <div className="journal-heading">
           <div>
             <p className="eyebrow">The Journal</p>
-            <h2 id="journal-title">Practical tips for everyday health.</h2>
+            <h2 id="journal-title">Menopause and everyday health.</h2>
           </div>
           <Link href="/education" className="text-link">
             All articles →
@@ -120,15 +119,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="consult-card" aria-labelledby="consult-card-title">
+      <section id="joint-comfort-check-in" className="consult-card" aria-labelledby="consult-card-title">
         <div>
           <p className="eyebrow">Free consultation</p>
           <h2 id="consult-card-title">
             Speak with a qualified Ayurvedic doctor.
           </h2>
           <p>
-            Share your concern in a short form. Our team receives the details
-            and coordinates the next step with care.
+            Request a callback from our team or start a conversation on WhatsApp.
           </p>
         </div>
         <div>
@@ -149,9 +147,9 @@ export default function Home() {
             </div>
           </div>
           <div className="consult-actions">
-            <Link className="button primary" href="/#joint-comfort-check-in">
+            <a className="button primary" href="/consultation">
               Request a consultation
-            </Link>
+            </a>
             <a className="button secondary" href={consultation.whatsapp}>
               WhatsApp
             </a>
@@ -159,10 +157,8 @@ export default function Home() {
         </div>
       </section>
 
-      <ConsultationIntakeSection />
-
       <a className="floating-whatsapp" href={consultation.whatsapp}>
-        <span>WhatsApp us — replies within a day</span>
+        <span>Chat on WhatsApp</span>
         <span aria-hidden="true">→</span>
       </a>
 

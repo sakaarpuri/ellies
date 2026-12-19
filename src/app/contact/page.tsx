@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ContactCTA } from "@/components/ContactCTA";
 import { JsonLdScript } from "@/components/JsonLd";
 import { site } from "@/lib/site";
@@ -23,7 +22,7 @@ const contactFaqs = [
   {
     question: "Can I request Ayurvedic guidance online?",
     answer:
-      "Yes. Use the consultation form on the homepage to share your concern and preferred contact details for follow-up.",
+      "Yes. Use the consultation form on our consultation page to share your concern and preferred contact details for follow-up.",
   },
   {
     question: "Where does Ellie’s Botanics serve enquiries?",
@@ -73,9 +72,9 @@ export default function ContactPage() {
           doctor. Use the consultation form to share the relevant details and preferred method of
           follow-up.
         </p>
-        <Link className="button secondary" href="/#joint-comfort-check-in">
+        <a className="button secondary" href="/consultation">
           Share a consultation concern
-        </Link>
+        </a>
       </section>
 
       <section className="faq-section compact" aria-labelledby="contact-faq-title">

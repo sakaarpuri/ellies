@@ -19,7 +19,8 @@ export function BotanicalCollage({ variant = "hero" }: BotanicalCollageProps) {
       <figure className="collage-frame oval">
         <BotanicalImage
           src={imagery.turmeric}
-          alt="Haldi roots arranged on a light natural surface"
+          alt="Fresh haldi roots and turmeric powder on dark wood"
+          sizes="(max-width: 980px) 46vw, 24vw"
         />
       </figure>
       <p>Tulsi and haldi — herbs from every Indian kitchen</p>

@@ -10,37 +10,13 @@ type PaymentStatus = {
   message: string;
 };
 
-type LeadAction = "request_submitted" | "whatsapp_opened" | "email_opened";
-
 function getFormValue(formData: FormData, key: string) {
   return String(formData.get(key) ?? "").trim();
 }
 
-function buildWhatsappUrl(formData: FormData) {
-  const name = getFormValue(formData, "name") || "Visitor";
-  const phone = getFormValue(formData, "phone") || "not shared";
-  const email = getFormValue(formData, "email") || "not shared";
-  const age = getFormValue(formData, "age");
-  const gender = getFormValue(formData, "gender");
-  const concern = getFormValue(formData, "concern") || "not shared";
-  const message = [
-    "Hello, I came from Ellie's Botanics.",
-    `Name: ${name}`,
-    `Phone / WhatsApp: ${phone}`,
-    `Email: ${email}`,
-    ...(age ? [`Age: ${age}`] : []),
-    ...(gender ? [`Gender: ${gender}`] : []),
-    "",
-    "Tell us about your problem:",
-    concern,
-  ].join("\n");
-
-  return `https://wa.me/${consultation.whatsappNumber}?text=${encodeURIComponent(message)}`;
-}
-
-function getLeadPayload(formData: FormData, eventType: LeadAction) {
+function getLeadPayload(formData: FormData) {
   return {
-    eventType,
+    eventType: "request_submitted",
     name: getFormValue(formData, "name"),
     phone: getFormValue(formData, "phone"),
     email: getFormValue(formData, "email"),
@@ -51,13 +27,13 @@ function getLeadPayload(formData: FormData, eventType: LeadAction) {
   };
 }
 
-async function recordLeadAction(formData: FormData, eventType: LeadAction) {
+async function recordLeadAction(formData: FormData) {
   const response = await fetch("/api/consultation/lead", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(getLeadPayload(formData, eventType)),
+    body: JSON.stringify(getLeadPayload(formData)),
     keepalive: true,
   });
   const payload = (await response.json()) as {
@@ -114,7 +90,7 @@ export function ConsultationIntakeForm() {
     });
 
     try {
-      const result = await recordLeadAction(new FormData(form), "request_submitted");
+      const result = await recordLeadAction(new FormData(form));
       setPaymentStatus({
         kind: "success",
         message: result.customerConfirmationSent
@@ -142,29 +118,9 @@ export function ConsultationIntakeForm() {
     }
   }
 
-  async function handleWhatsapp(form: HTMLFormElement) {
-    if (!form.reportValidity()) {
-      return;
-    }
-
-    const formData = new FormData(form);
-    const whatsappWindow = window.open("", "_blank", "noreferrer");
-
-    try {
-      await recordLeadAction(formData, "whatsapp_opened");
-    } catch {
-      // WhatsApp remains available as a direct contact fallback if the sheet is unavailable.
-    }
-
-    if (whatsappWindow) {
-      whatsappWindow.location.href = buildWhatsappUrl(formData);
-    } else {
-      window.location.href = buildWhatsappUrl(formData);
-    }
-  }
-
   return (
-    <form className="intake-form" onSubmit={handleSubmit}>
+    <form className="intake-form" method="post" onSubmit={handleSubmit}>
+      <p className="form-note">All fields except gender are required to submit this form. You can also open WhatsApp below without completing it.</p>
       <label>
         <span>Name</span>
         <input
@@ -185,7 +141,10 @@ export function ConsultationIntakeForm() {
           type="tel"
           autoComplete="tel"
           required
-          minLength={6}
+          minLength={10}
+          maxLength={20}
+          pattern="[+]?(?:[\(\) \-]*[0-9]){10,15}[\(\) \-]*"
+          title="Enter 10 to 15 digits, including the country code if used."
           value={values.phone}
           onChange={(event) => updateValue("phone", event.target.value)}
         />
@@ -219,15 +178,14 @@ export function ConsultationIntakeForm() {
           />
         </label>
         <label>
-          <span id={genderLabelId}>Gender</span>
+          <span id={genderLabelId}>Gender (optional)</span>
           <select
             name="gender"
             aria-labelledby={genderLabelId}
-            required
             value={values.gender}
             onChange={(event) => updateValue("gender", event.target.value)}
           >
-            <option value="">Select gender</option>
+            <option value="">Prefer not to say</option>
             {genderOptions.map((option) => (
               <option key={option}>{option}</option>
             ))}
@@ -250,8 +208,8 @@ export function ConsultationIntakeForm() {
       </label>
 
       <p className="form-note">
-        We use these details to respond to your request.{" "}
-        <a href="/privacy">Privacy policy</a>
+        Share only what the doctor needs. Our team uses this information to arrange your consultation.{" "}
+        <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</a>
       </p>
 
       <label className="consent-row">
@@ -262,7 +220,7 @@ export function ConsultationIntakeForm() {
           checked={values.consent}
           onChange={(event) => updateValue("consent", event.target.checked)}
         />
-        <span>I understand this is for consultation, not emergency care.</span>
+        <span>I agree to Ellie’s Botanics storing my contact and health details and contacting me about this consultation. This service cannot handle emergencies.</span>
       </label>
 
       <div className="form-actions">
@@ -273,20 +231,11 @@ export function ConsultationIntakeForm() {
         >
           {paymentStatus.kind === "loading" ? "Submitting..." : "Submit consultation request"}
         </button>
-        <button
-          className="button secondary"
-          type="button"
-          disabled={paymentStatus.kind === "loading"}
-          onClick={(event) => {
-            const form = event.currentTarget.form;
-
-            if (form) {
-              handleWhatsapp(form);
-            }
-          }}
-        >
-          Send on WhatsApp only
-        </button>
+        <a className="button secondary" href={consultation.whatsapp}
+          target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+          Open WhatsApp instead
+        </a>
+        <p className="form-note">WhatsApp opens a new chat with a greeting. Your form entries stay here. Choose what to share in the chat.</p>
       </div>
       {paymentStatus.message ? (
         <p className={`payment-status ${paymentStatus.kind}`} role="status">

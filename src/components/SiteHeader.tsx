@@ -20,14 +20,14 @@ export function SiteHeader() {
         </Link>
         <nav className="desktop-nav" aria-label="Primary navigation">
           {navItems.map((item) => (
-            <Link key={item.href} href={item.href}>
-            {item.label}
-          </Link>
+            <a key={item.href} href={item.href}>
+              {item.label}
+            </a>
           ))}
         </nav>
-        <Link className="header-contact" href="/#joint-comfort-check-in">
+        <a className="header-contact" href="/consultation">
           Consult a doctor
-        </Link>
+        </a>
         <details className="mobile-nav">
           <summary aria-label="Open menu">
             <span />
@@ -35,9 +35,9 @@ export function SiteHeader() {
           </summary>
           <nav aria-label="Mobile navigation">
             {navItems.map((item) => (
-              <Link key={item.href} href={item.href}>
+              <a key={item.href} href={item.href}>
                 {item.label}
-              </Link>
+              </a>
             ))}
           </nav>
         </details>

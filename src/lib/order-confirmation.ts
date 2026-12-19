@@ -39,6 +39,8 @@ export function buildOrderConfirmation(fields: Record<string, string>) {
     ["Total paid", amount],
   ];
   const help = "Questions about your order? Reply to this email and include your order reference.";
+  const supportUrl = site.url + "/shipping-returns";
+  const reorderUrl = site.url + arohini.path;
   const orderRows = orderLines.map(([label, value]) => `
     <tr>
       <th scope="row" align="left" style="padding:9px 0;border-bottom:1px solid #dde2d5;font-size:14px;font-weight:normal;color:#475645;">${label}</th>
@@ -51,7 +53,7 @@ export function buildOrderConfirmation(fields: Record<string, string>) {
       title, "", `Hi ${name},`, "", intro, "",
       ...orderLines.map(([label, value]) => `${label}: ${value}`),
       "", ...(address ? ["Delivering to", address, ""] : []), arohini.deliveryEstimate,
-      "", help, "", site.name, site.email, site.url,
+      "", help, "Order help: " + supportUrl, "Order again: " + reorderUrl, "", site.name, site.email, site.url,
     ].join("\n"),
     html: `<!doctype html>
 <html lang="en">
@@ -84,6 +86,7 @@ export function buildOrderConfirmation(fields: Record<string, string>) {
         <tr>
           <td style="padding:16px 22px;border-top:1px solid #dde2d5;font-size:13px;line-height:1.5;color:#475645;">
             <p style="margin:0 0 8px;">${help}</p>
+            <p><a style="color:#792641" href="${supportUrl}">Shipping, returns &amp; order help</a> · <a style="color:#792641" href="${reorderUrl}">Order Arohini again</a></p>
             <a href="mailto:${site.email}" style="color:#792641;">${site.email}</a>
           </td>
         </tr>

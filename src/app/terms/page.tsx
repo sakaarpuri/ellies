@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { arohini } from "@/lib/products";
 import { JsonLdScript } from "@/components/JsonLd";
@@ -34,7 +35,8 @@ export default function TermsPage() {
           Provide an accurate address and contact number. Our team will share
           delivery updates. For cancellation, return, damaged delivery or
           refund queries, contact {site.email} with your order reference.
-          Your statutory rights still apply.
+          Your statutory rights still apply.{" "}
+          <Link href="/shipping-returns">Shipping, returns and refunds</Link>
         </p>
         <h2>Content use</h2>
         <p>

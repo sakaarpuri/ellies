@@ -81,7 +81,7 @@ export default async function WisdomArticlePage({ params }: WisdomArticlePagePro
       "@type": "WebPage",
       "@id": `${site.url}/education/${post.slug}`,
     },
-    about: ["Ayurveda", "Herbal wellness", post.category],
+    about: post.category === "Women 40+" ? ["Menopause", post.category] : ["Ayurveda", "Herbal wellness", post.category],
   };
 
   return (
@@ -95,6 +95,7 @@ export default async function WisdomArticlePage({ params }: WisdomArticlePagePro
             <h1>{post.title}</h1>
             <p>{post.description}</p>
             <div className="article-meta large">
+              <span>By Ellie’s Botanics</span>
               <span>
                 Updated{" "}
                 {new Intl.DateTimeFormat("en", {
@@ -137,9 +138,9 @@ export default async function WisdomArticlePage({ params }: WisdomArticlePagePro
               ))}
             </ul>
           </section>
-          <Link className="button primary article-cta" href="/#joint-comfort-check-in">
+          <a className="button primary article-cta" href="/consultation">
             Ask about your situation
-          </Link>
+          </a>
         </div>
       </article>
       <footer className="mini-footer">

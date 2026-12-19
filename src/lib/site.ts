@@ -1,7 +1,7 @@
 export const site = {
   name: "Ellie's Botanics",
-  domain: "www.elliesbotanics.com",
-  url: "https://www.elliesbotanics.com",
+  domain: "elliesbotanics.com",
+  url: "https://elliesbotanics.com",
   logo: "/images/eb-logo.jpg",
   email: "support@elliesbotanics.com",
   phones: [
@@ -12,14 +12,6 @@ export const site = {
     "Ellie's Botanics offers Arohini women's wellness 40+, Ayurvedic herbal education and qualified consultation enquiries in India.",
   locale: "en_IN",
   areaServed: ["India", "Punjab"],
-  keywords: [
-    "Ellie's Botanics",
-    "Ayurvedic herbal wellness",
-    "herbal wellness education",
-    "Ayurveda consultation India",
-    "Ayurvedic consultation Punjab",
-    "responsible herbal guidance",
-  ],
 };
 
 export const consultation = {
@@ -41,24 +33,14 @@ export const navItems = [
   { label: "Arohini", href: "/products/arohini" },
   { label: "Journal", href: "/education" },
   { label: "About", href: "/about" },
-  { label: "Consultation", href: "/#joint-comfort-check-in" },
+  { label: "Consultation", href: "/consultation" },
   { label: "Contact", href: "/contact" },
 ];
 
 export const imagery = {
   tulsi: "/images/krishna-tulsi.webp",
-  basil:
-    "https://images.pexels.com/photos/8329272/pexels-photo-8329272.jpeg?auto=compress&cs=tinysrgb&w=1600",
-  turmeric:
-    "https://images.pexels.com/photos/6220708/pexels-photo-6220708.jpeg?auto=compress&cs=tinysrgb&w=1600",
-  roots:
-    "https://images.pexels.com/photos/8330249/pexels-photo-8330249.jpeg?auto=compress&cs=tinysrgb&w=1600",
-  turmericRoot:
-    "https://images.pexels.com/photos/6220708/pexels-photo-6220708.jpeg?auto=compress&cs=tinysrgb&w=1600",
-  oils:
-    "https://images.pexels.com/photos/672051/pexels-photo-672051.jpeg?auto=compress&cs=tinysrgb&w=1600",
-  driedHerbs:
-    "https://images.pexels.com/photos/10083955/pexels-photo-10083955.jpeg?auto=compress&cs=tinysrgb&w=1600",
-  consultation:
-    "https://images.pexels.com/photos/20419214/pexels-photo-20419214.jpeg?auto=compress&cs=tinysrgb&w=1600",
+  turmeric: "/images/pexels-6220708.webp",
+  roots: "/images/pexels-8330249.webp",
+  oils: "/images/pexels-672051.webp",
+  driedHerbs: "/images/pexels-10083955.webp",
 };

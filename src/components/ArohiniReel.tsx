@@ -98,7 +98,7 @@ export function ArohiniReel({ arch = false }: { arch?: boolean }) {
         onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
         <button type="button" className="photo-close" aria-label="Close video"
           onClick={() => dialog.current?.close()}><X aria-hidden /></button>
-        <video ref={player} src={film} controls playsInline preload="none" aria-label="Arohini’s seven herbs, with music and on-screen text" />
+        <video ref={player} src={film} poster={cover} controls playsInline preload="none" aria-label="Arohini’s seven herbs, with music and on-screen text" />
         <a href={arch ? "#ingredient-shatavari" : "/products/arohini#ingredient-shatavari"}
           onClick={() => dialog.current?.close()}>Explore all seven botanicals <ArrowRight size={16} aria-hidden /></a>
       </dialog>
