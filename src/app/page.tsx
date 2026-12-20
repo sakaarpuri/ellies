@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BotanicalCollage } from "@/components/BotanicalCollage";
 import { BotanicalRibbon } from "@/components/BotanicalRibbon";
 import { Leaf, Check } from "lucide-react";
+import { ArohiniReviews, ArohiniReviewsLink } from "@/components/ArohiniReviews";
 import { JsonLdScript } from "@/components/JsonLd";
 import { getFeaturedPosts } from "@/lib/wisdom";
 import { consultation, doctor, site } from "@/lib/site";
@@ -53,10 +54,12 @@ export default function Home() {
               Free consultation
             </a>
           </div>
+          <ArohiniReviewsLink />
         </div>
         <BotanicalCollage />
       </section>
 
+      <ArohiniReviews />
       <ArohiniShowcase />
 
       <section className="knowing-panel" aria-labelledby="knowing-title">

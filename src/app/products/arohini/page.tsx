@@ -3,6 +3,7 @@ import { ProductOrder } from "@/components/BottleQuantity";
 import { ProductGallery } from "@/components/ProductGallery";
 import { arohini, arohiniBotanicals, arohiniFaqs, arohiniPhotos } from "@/lib/products";
 import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, pageMetadata, webPageJsonLd } from "@/lib/seo";
+import { ArohiniReviews, ArohiniReviewsLink } from "@/components/ArohiniReviews";
 import { JsonLdScript } from "@/components/JsonLd";
 import { ArohiniDetails } from "@/components/ArohiniIntroduction";
 import { ArohiniHerbs } from "@/components/ArohiniHerbs";
@@ -35,6 +36,7 @@ export default function ArohiniPage() {
             </div>
             <p className="product-small">{arohini.deliveryEstimate}</p>
             <ProductOrder />
+            <ArohiniReviewsLink />
           </div>
           <div className="product-details">
             <ArohiniDetails />
@@ -61,6 +63,7 @@ export default function ArohiniPage() {
         <div className="product-media">
           <ProductGallery />
         </div>
+        <ArohiniReviews />
         <ArohiniHerbs />
       </section>
       <section className="product-guidance">
