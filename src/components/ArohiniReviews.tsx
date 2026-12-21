@@ -1,9 +1,49 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, Mail, MessageCircle } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, Mail, MessageCircle, Star, X } from "lucide-react";
 
-const reviews = [
+type Review = {
+  name: string;
+  source: "Facebook" | "Email" | "Amazon.in";
+  quotes: string[];
+  amazon?: { rating: number; date: string; text: string; id: string };
+};
+
+const reviews: Review[] = [
+  {
+    name: "Anu",
+    source: "Amazon.in",
+    quotes: ["I have noticed a positive difference in my overall well-being."],
+    amazon: {
+      rating: 5,
+      date: "9 December 2026",
+      id: "R1F5YHN6PL8LX1",
+      text: "I have been using Arohini by Ellie’s Botanics for 10 days, and my experience has been wonderful so far. I have noticed a positive difference in my overall well-being. I love that it is a sugar-free Ayurvedic formula specially designed for women 40+. Easy to include in my daily routine. Very happy with the product and looking forward to continuing it!",
+    },
+  },
+  {
+    name: "Sunita",
+    source: "Amazon.in",
+    quotes: ["Easy to take, sugar-free, and thoughtfully formulated for women 40+."],
+    amazon: {
+      rating: 5,
+      date: "12 December 2026",
+      id: "R26XB0FW4Z5OZT",
+      text: "Enjoying Arohini by Ellie’s Botanics so far! Easy to take, sugar-free, and thoughtfully formulated for women 40+. A great addition to my daily wellness routine!",
+    },
+  },
+  {
+    name: "Mohinder",
+    source: "Amazon.in",
+    quotes: ["It helped her a lot. She feels relaxed and energetic."],
+    amazon: {
+      rating: 5,
+      date: "11 December 2026",
+      id: "R32HKRB9H3QSCN",
+      text: "I am glad to see AROHINI on Amazon. This will make it convenient for me and friends to buy it. I first read about Arohini about 15 days back and bought it for my wife. It helped her a lot. She feels relaxed and energetic. . Proven ingredients like Shatavari Moringa and 5 more in Arohini make it real good sugar free elixir for women.",
+    },
+  },
   {
     name: "Kamni",
     source: "Facebook",
@@ -43,6 +83,40 @@ export function ArohiniReviewsLink() {
       Read Arohini reviews
       <ArrowDown size={15} aria-hidden="true" />
     </a>
+  );
+}
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span className="review-stars" role="img" aria-label={`${rating} out of 5 stars`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star key={i} size={23} fill={i < rating ? "currentColor" : "none"} aria-hidden="true" />
+      ))}
+    </span>
+  );
+}
+
+function FullReview({ name, amazon }: { name: string; amazon: NonNullable<Review["amazon"]> }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button className="read-review" type="button" onClick={() => dialog.current?.showModal()}
+        aria-label={`Read full review by ${name}`} aria-haspopup="dialog">
+        Read full review
+      </button>
+      <dialog ref={dialog} className="review-dialog" aria-labelledby={amazon.id}>
+        <button type="button" aria-label="Close review" onClick={() => dialog.current?.close()}>
+          <X size={22} aria-hidden="true" />
+        </button>
+        <Stars rating={amazon.rating} />
+        <h3 id={amazon.id}>{name}</h3>
+        <span>Amazon.in · {amazon.date}</span>
+        <blockquote>{amazon.text}</blockquote>
+        <a href={`https://www.amazon.in/dp/B0HV8DZMCK#${amazon.id}`} target="_blank" rel="noopener noreferrer">
+          See reviews on Amazon.in ↗
+        </a>
+      </dialog>
+    </>
   );
 }
 
@@ -94,17 +168,18 @@ export function ArohiniReviews() {
         </button>
       </div>
       <div ref={track} id="review-track" className="review-track" role="group" aria-label="Customer reviews" tabIndex={0}>
-        {reviews.map(({ name, source, quotes }) => {
+        {reviews.map(({ name, source, quotes, amazon }) => {
           const Icon = source === "Email" ? Mail : MessageCircle;
           return (
             <figure key={name}>
-              <span className="review-mark" aria-hidden="true">“</span>
+              {amazon ? <Stars rating={amazon.rating} /> : <span className="review-mark" aria-hidden="true">“</span>}
               <div>
                 {quotes.map((quote) => <blockquote key={quote}>{quote}</blockquote>)}
               </div>
               <figcaption>
                 <strong>{name}</strong>
-                <Icon size={15} aria-hidden="true" /> {source}
+                <span>{!amazon && <Icon size={15} aria-hidden="true" />} {source}</span>
+                {amazon && <FullReview name={name} amazon={amazon} />}
               </figcaption>
             </figure>
           );

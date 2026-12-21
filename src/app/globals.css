@@ -326,13 +326,13 @@
 }
 .review-track figcaption {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto;
   align-items: center;
   justify-content: center;
   gap: 3px 6px;
   font-size: .87rem;
 }
-.review-track strong { grid-column: span 2; color: var(--gold); font-size: 1.1rem; }
+.review-track strong { color: var(--gold); font-size: 1.1rem; }
 .arohini-reviews p {
   grid-column: 1 / -1;
   text-align: center;
@@ -340,6 +340,57 @@
   color: #52634e;
   font-size: .88rem;
 }
+.review-track figcaption > span { display: flex; gap: 6px; align-items: center; justify-content: center; }
+.review-stars {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 32px;
+  gap: 5px;
+  color: var(--gold);
+}
+.review-track .read-review {
+  cursor: pointer;
+  padding: 8px 4px;
+  margin-bottom: -8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 600;
+}
+.review-track .read-review:focus-visible { outline-color: currentColor; }
+.review-dialog {
+  --gold: #99521f;
+  margin: auto;
+  padding: 32px clamp(22px, 5vw, 42px);
+  width: min(540px, 92vw);
+  max-height: 87dvh;
+  border-radius: 16px;
+  background: #fcf4e8;
+  color: #512039;
+  text-align: left;
+  font-size: .95rem;
+  overscroll-behavior: contain;
+}
+.review-dialog::backdrop { background: rgb(21 24 18 / .66); }
+.review-dialog button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.review-dialog .review-stars { justify-content: start; }
+.review-dialog h3 { margin: 14px 0 4px; }
+.review-track .review-dialog blockquote {
+  margin-block: 18px;
+  font-size: clamp(1.1rem, 3vw, 1.35rem);
+  line-height: 1.46;
+  text-wrap: pretty;
+}
+.review-dialog a { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 980px) {
   .review-track { --visible: 2; }
 }
