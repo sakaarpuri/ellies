@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228 192">
+  <!-- Petals, leaves and colours from the Arohini customer reel. -->
+  <defs>
+    <linearGradient id="leaf" x2=".8" y2="1">
+      <stop stop-color="#169174"/><stop offset="1" stop-color="#043c36"/>
+    </linearGradient>
+    <linearGradient id="rose" x2=".8" y2="1">
+      <stop stop-color="#ffbc8e"/><stop offset=".45" stop-color="#f36f69"/><stop offset="1" stop-color="#9a173e"/>
+    </linearGradient>
+    <g id="sprig" stroke="#edc878" stroke-width="1.6">
+      <path d="M0 0C-44-28-51-85-14-138Q-3-151 0-172C26-142 55-101 40-60Q28-19 0 0Z"/>
+      <path d="M0 0Q17-69 0-159M5-25l29-32M7-45l34-39M7-68l30-35M7-93l20-32M4-112l14-24M6-29l-33-28M7-49l-41-34M7-70l-38-34M6-92l-27-32M4-114l-15-18" fill="none"/>
+    </g>
+    <g id="petal" stroke="#ffdc96" stroke-width="1.8">
+      <path d="M0-4C-14-21-32-59-13-79Q-1-87 0-96Q7-88 15-77C29-56 18-27 0-4Z"/>
+      <path d="M0-18Q-9-57 0-82M4-26Q11-48 9-66M-5-27Q-14-48-12-65" fill="none"/>
+    </g>
+    <g id="fan">
+      <use href="#petal"/><use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(60)"/>
+    </g>
+    <g id="bloom">
+      <use href="#fan"/><use href="#fan" transform="rotate(90)"/>
+      <use href="#fan" transform="rotate(180)"/><use href="#fan" transform="rotate(270)"/>
+    </g>
+    <g id="flower">
+      <use href="#bloom"/>
+      <use href="#bloom" fill="#c02b48" transform="rotate(15) scale(.63)"/>
+      <circle r="30" fill="#440d25" stroke="#ffdc96" stroke-width="4"/>
+      <circle r="21" fill="none" stroke="#ffdc96" stroke-width="5" stroke-dasharray="5 6"/>
+      <circle r="12" fill="#f7be69"/>
+    </g>
+  </defs>
+  <use href="#sprig" fill="#74924d" transform="translate(-8 160) rotate(17) scale(.88)"/>
+  <use href="#sprig" fill="url(#leaf)" transform="translate(9 178) rotate(39) scale(.94)"/>
+  <use href="#sprig" fill="#89a75a" transform="translate(72 203) rotate(70) scale(.89)"/>
+  <use href="#sprig" fill="url(#leaf)" transform="translate(41 184) rotate(88) scale(1.05)"/>
+  <use href="#flower" fill="#f4ad49" transform="translate(127 149) scale(.38)"/>
+  <use href="#flower" fill="url(#rose)" transform="translate(27 151) rotate(8) scale(.83)"/>
+</svg>

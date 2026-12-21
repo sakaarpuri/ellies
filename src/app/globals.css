@@ -212,53 +212,146 @@
 .arohini-reviews-link:hover { text-decoration-thickness: 2px; }
 .arohini-reviews {
   scroll-margin-top: 100px;
-  padding: clamp(32px, 4vw, 56px) max(var(--gutter), calc((100% - 1320px) / 2));
-  background: var(--paper);
-  color: #283c31;
-  text-align: center;
+  padding: clamp(32px, 4vw, 54px) max(var(--gutter), calc((100% - 1320px) / 2));
+  background: #fcf4e8;
+  color: #512039;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
 }
 .product-layout .arohini-reviews {
   grid-column: 1 / -1;
-  padding-inline: clamp(18px, 3vw, 42px);
-  border-radius: 8px;
+  padding: 0;
+  background: transparent;
 }
-.arohini-reviews h2 { margin-bottom: 24px; }
-.arohini-reviews-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  text-align: left;
-  column-gap: clamp(20px, 4vw, 52px);
+.arohini-reviews h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.8vw, 3.2rem);
 }
-.arohini-reviews figure {
+.arohini-reviews em { font-family: Georgia, serif; }
+.review-controls, .review-controls button {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 22px 0;
-  border-top: 1px solid #d7c7b7;
+  align-items: center;
+  justify-content: center;
 }
-.arohini-reviews blockquote {
-  margin: 0;
-  font: 400 clamp(1.1rem, 1.55vw, 1.35rem)/1.45 var(--font-marcellus), Georgia, serif;
+.review-controls button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #792641;
+  border-radius: 50%;
+  cursor: pointer;
 }
-.arohini-reviews figcaption {
-  margin-top: auto;
-  padding-top: 4px;
-  font-size: .92rem;
+.review-controls button:hover { background: #792641; color: white; }
+.review-controls span {
+  min-width: 6.2em;
+  font-size: .93rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.arohini-reviews :focus-visible { outline: 3px solid #792641; outline-offset: 3px; }
+.review-track {
+  --gap: clamp(14px, 1.6vw, 24px);
+  --visible: 3;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% + var(--gap)) / var(--visible) - var(--gap));
+  gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .review-track { scroll-behavior: smooth; }
+}
+.review-track figure {
+  --gold: #ffd897;
+  scroll-snap-align: start;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  text-align: center;
+  gap: 15px;
+  margin: 0;
+  padding: 30px clamp(24px, 2.4vw, 38px) 32px;
+  border-radius: 16px;
+  color: #fff7e7;
+  background: radial-gradient(at 50% 20%, #983251, #670f30);
+}
+.review-track figure:nth-child(3n + 2) {
+  --gold: #894521;
+  background: radial-gradient(at 50% 20%, #fff5dc, #f7c89f);
+  color: #511c30;
+}
+.review-track figure:nth-child(3n) {
+  background: radial-gradient(at 50% 20%, #106654, #043d35);
+}
+.review-track figure::before, .review-track figure::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+.review-track figure::before {
+  inset: 9px;
+  border: 1px solid var(--gold);
+  opacity: .56;
+  border-radius: 9px;
+}
+.review-track figure::after {
+  bottom: 0;
+  left: 0;
+  width: 27%;
+  aspect-ratio: 228 / 192;
+  background: url("/images/arohini-review-flowers.svg") center / contain no-repeat;
+}
+.review-track figure:nth-child(even)::after { left: auto; right: 0; transform: scaleX(-1); }
+.review-mark {
+  color: var(--gold);
+  font: bold 5rem/.98 Georgia, serif;
+  height: 32px;
+}
+.review-track blockquote {
+  margin: 0;
+  font: 400 clamp(1.25rem, 1.85vw, 1.68rem)/1.34 var(--font-marcellus), Georgia, serif;
+  text-wrap: balance;
+}
+.review-track blockquote + blockquote {
+  margin-top: .4em;
+  font: italic 1.05em/1.3 Georgia, serif;
+}
+.review-track figcaption {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 3px 6px;
+  font-size: .87rem;
+}
+.review-track strong { grid-column: span 2; color: var(--gold); font-size: 1.1rem; }
+.arohini-reviews p {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin: -6px 0 0;
   color: #52634e;
+  font-size: .88rem;
 }
-.arohini-reviews strong { color: #792641; }
-.arohini-reviews p { margin: 0; font-size: .88rem; color: #52634e; }
-@media (max-width: 960px) {
-  .arohini-reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 980px) {
+  .review-track { --visible: 2; }
 }
 @media (max-width: 760px) {
   .product-layout .arohini-reviews { grid-area: reviews; }
 }
-@media (max-width: 620px) {
-  .arohini-reviews-grid { grid-template-columns: 1fr; }
-  .arohini-reviews figure { padding: 16px 0; gap: 4px; }
-  .arohini-reviews p { margin-top: 10px; }
+@media (max-width: 660px) {
+  .arohini-reviews { grid-template-columns: minmax(0, 1fr); text-align: center; gap: 16px; }
+  .review-track { --visible: 1; grid-row: 2; }
+  .review-track blockquote { font-size: clamp(1.18rem, 5.6vw, 1.55rem); }
+  .review-track figure { padding-block: 23px 25px; gap: 12px; }
+  .review-track figure::after { max-width: 102px; }
 }
 
 .arohini-herb-stories {
