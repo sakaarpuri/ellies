@@ -10,6 +10,7 @@ function run(path, globals) {
     fileName: "test.ts",
   }).outputText;
   const ctx = { exports: {}, URL, Response, URLSearchParams, AbortSignal, ...globals };
+  ctx.require = name => name.endsWith("report-pages") ? run("src/lib/report-pages.ts", {}) : globals.require(name);
   vm.runInNewContext(js, ctx);
   return ctx.exports;
 }
@@ -32,6 +33,8 @@ test("new tab, navigation, 30-minute break and no referral identifiers", async (
   now += 30 * 60000;
   await h.visit();
   assert.equal(calls.length, 2);
+  assert.equal(calls[0][1].headers["X-Page"], "home");
+
   assert.equal(calls[0][1].headers["X-Visit"], "meta");
   assert.equal(calls[0][1].credentials, "omit");
   assert.equal(calls[0][1].referrerPolicy, "no-referrer");
@@ -71,6 +74,17 @@ test("India notice defaults, cross-site rejection, no customer data retained", a
   assert.equal((await f(request, india)).status, 403);
   assert.equal(records.get("visits/2026-12-11/meta").count, 2);
   assert.equal(records.size, 2);
+  request.headers.set("Sec-Fetch-Site", "same-origin");
+  request.headers.set("X-Visit", "google");
+  request.headers.set("X-Page", "products-arohini");
+  await f(request, india);
+  request.headers.delete("X-Visit");
+  await f(request, india);
+  assert.equal(records.get("views/2026-12-11/products-arohini").count, 2);
+  assert.equal(records.get("google-entry/2026-12-11/products-arohini").count, 1);
+  request.headers.set("X-Page", "private?secret");
+  await f(request, india);
+  assert.doesNotMatch([...records.keys()].join(), /secret/);
 });
 
 test("weekly report uses IST, payment verification and a single send across retries", async () => {
@@ -96,7 +110,11 @@ test("weekly report uses IST, payment verification and a single send across retr
     records.set("orders/" + id, { type, name: "private customer" });
   }
   records.set("orders/unpaid", { type: "product" });
+  records.set("views/2026-12-12/home", { count: 12 });
+  records.set("views/2026-12-12/products-arohini", { count: 33 });
+  records.set("google-entry/2026-12-12/home", { count: 3 });
   await f(); await f();
+  assert.match(emails[0].html, /Most visited pages.*Arohini product.*33.*Home.*12.*Google landing pages.*Home/s);
   assert.equal(emails.length, 1);
   assert.equal(emails[0].to, "owner@example.org");
   assert.equal(emails[0].cc, "copy@example.org");

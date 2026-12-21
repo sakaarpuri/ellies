@@ -55,7 +55,8 @@ export default function PrivacyPage() {
         </p>
         <h2>Site visits</h2>
         <p>
-          We count visits by broad traffic source. A timestamp in your browser
+          We count visits by broad traffic source, page views and the first page
+          opened from Google. A timestamp in your browser
           tab helps us count a new visit after 30 minutes of inactivity.
           Our counter stores daily totals without visitor IDs or form details.
         </p>

@@ -1,0 +1,20 @@
+// Only these public routes can contribute to the aggregate counters.
+export const pages = [
+  ["/", "Home"],
+  ["/products/arohini", "Arohini product"],
+  ["/checkout/arohini", "Arohini checkout"],
+  ["/about", "About us"],
+  ["/contact", "Contact"],
+  ["/education", "Education"],
+  ["/privacy", "Privacy"],
+  ["/terms", "Terms"],
+  ["/medical-disclaimer", "Medical disclaimer"],
+  ["/editorial-standards", "Editorial standards"],
+  ["/education/ayurveda-balance-everyday-wellness", "Ayurveda and everyday wellness"],
+  ["/education/ayurvedic-skincare-guide", "Ayurvedic skincare guide"],
+  ["/education/gentle-consistent-routines-matter", "Gentle routines"],
+  ["/education/herbal-skincare-shea-butter", "Shea butter"],
+  ["/education/read-herbal-wellness-advice-carefully", "Reading herbal wellness advice"],
+  ["/education/role-of-oils-in-traditional-self-care", "Traditional oils"],
+  ["/education/what-are-herbal-solutions", "What are herbal solutions?"],
+].map(([path, label]) => ({ path, label, id: path.slice(1).replaceAll("/", "-") || "home" }));

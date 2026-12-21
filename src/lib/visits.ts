@@ -1,3 +1,5 @@
+import { pages } from "./report-pages";
+let previousPage = "";
 // A tab-local timestamp groups page changes without creating a visitor ID.
 const inactivity = 30 * 60_000;
 const key = "ellies.lastPage";
@@ -26,10 +28,13 @@ export function visit() {
     last = now;
     try { sessionStorage.setItem(key, String(last)); } catch { /* in-memory only */ }
   }
-  if (start || !region) {
+  const page = pages.find(p => p.path === (location.pathname.replace(/\/+$/, "") || "/"))?.id || "";
+  const view = page && (start || previousPage !== page);
+  previousPage = page;
+  if (start || !region || view) {
     region = fetch("/.netlify/functions/storefront", {
       method: "POST", credentials: "omit", referrerPolicy: "no-referrer",
-      headers: start ? { "X-Visit": source() } : {}, keepalive: true,
+      headers: { ...(start && { "X-Visit": source() }), ...(view && { "X-Page": page }) }, keepalive: true,
       signal: AbortSignal.timeout(6000),
     }).then(async response => response.ok && (await response.json()).india === true)
       .catch(() => false);
