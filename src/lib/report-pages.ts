@@ -4,6 +4,8 @@ export const pages = [
   ["/products/arohini", "Arohini product"],
   ["/checkout/arohini", "Arohini checkout"],
   ["/about", "About us"],
+  ["/consultation", "Consultation"],
+  ["/shipping-returns", "Shipping and returns"],
   ["/contact", "Contact"],
   ["/education", "Education"],
   ["/privacy", "Privacy"],
