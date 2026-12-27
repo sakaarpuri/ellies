@@ -61,8 +61,10 @@ export default function RootLayout({
           Skip to content
         </a>
         <SiteHeader />
-        <main id="main"><BottleProvider>{children}</BottleProvider></main>
-        <SiteFooter />
+        <BottleProvider>
+          <main id="main">{children}</main>
+          <SiteFooter />
+        </BottleProvider>
         <JsonLdScript data={[organizationJsonLd(), websiteJsonLd()]} />
       </body>
     </html>

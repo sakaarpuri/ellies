@@ -63,9 +63,11 @@ export default function PrivacyPage() {
         <h2 id="meta-cookies">Advertising cookies</h2>
         <p>
           We use the Meta Pixel and Google Ads on our home, About and Arohini pages to
-          measure advertising and help personalise ads. Google Ads also records
-          when you open the Arohini checkout. This event excludes form fields,
-          payment details and order totals. In India these cookies
+          measure advertising and help personalise ads. Both services record when you open
+          the Arohini checkout. Meta receives the product ID, quantity, price in INR
+          and a random order reference when you view Arohini or open checkout.
+          We use the reference to avoid counting the same event twice.
+          Google Ads does not receive the order total through this event. In India these cookies
           can be active unless you decline. Elsewhere we ask you first. These services
           receive page views, the page address, referring site, browser and
           device information, IP address and cookie or ad click identifiers.
@@ -75,9 +77,10 @@ export default function PrivacyPage() {
         </p>
         <p>
           If you separately opt in at checkout, we send Meta a purchase event
-          with the total in Indian rupees when you return from a successful payment.
+          with the product ID, quantity, order reference and paid total in Indian rupees
+          when you return from a verified successful payment.
           Meta can receive browser and ad identifiers and your IP address. We
-          exclude your name, contact details, products ordered, payment credentials,
+          exclude your name, contact details, delivery address, payment credentials,
           private receipt link and consultation responses. You can decline and still shop or
           contact us. We save your choice in this browser. To change it or
           withdraw permission for future visits, select Advertising cookie settings

@@ -3,8 +3,9 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { checkoutPath, updateGoogleAds } from "@/lib/google-ads";
+import { useBottles } from "./BottleQuantity";
 import { visit } from "@/lib/visits";
-import { allowAdvertising, localStorageChoice, preferenceKey, storefrontPages, updatePixel } from "@/lib/meta-pixel";
+import { clearOrderReference, measureShopping, allowAdvertising, localStorageChoice, preferenceKey, storefrontPages, updatePixel } from "@/lib/meta-pixel";
 import styles from "./MetaConsent.module.css";
 
 function subscribe(refresh: () => void) {
@@ -18,6 +19,7 @@ function subscribe(refresh: () => void) {
 
 export function MetaConsent() {
   const path = usePathname();
+  const { quantity } = useBottles();
   const choice = useSyncExternalStore(subscribe, localStorageChoice, () => undefined);
   const [editing, setEditing] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -36,6 +38,7 @@ export function MetaConsent() {
         const allowed = allowAdvertising(saved, value && !privacySignal);
         updatePixel(allowed);
         updateGoogleAds(allowed);
+        void measureShopping(allowed, quantity).catch(() => { /* Optional measurement. */ });
       });
     };
     sync();
@@ -48,13 +51,14 @@ export function MetaConsent() {
       window.removeEventListener("hashchange", sync);
       window.removeEventListener("pageshow", sync);
     };
-  }, [path, choice]);
+  }, [path, choice, quantity]);
 
   function choose(value: "allow" | "decline") {
     try {
       localStorage.setItem(preferenceKey, value);
     } catch {
       // If the preference cannot be saved, don't activate the Pixel.
+      clearOrderReference();
       updatePixel(false);
       updateGoogleAds(false);
       setDismissed(true);
@@ -62,6 +66,7 @@ export function MetaConsent() {
       return;
     }
     if (value === "decline") {
+      clearOrderReference();
       updatePixel(false);
       updateGoogleAds(false);
       for (const name of ["_fbp", "_fbc", "_gcl_au", "_gcl_aw", "_gcl_dc"]) {

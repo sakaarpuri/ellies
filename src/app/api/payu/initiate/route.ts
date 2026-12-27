@@ -7,7 +7,7 @@ import {
   sanitizePayuField,
   type PayuPaymentFields,
 } from "@/lib/payu";
-import { saveOrder } from "@/lib/orders";
+import { saveOrder, verifiedReference } from "@/lib/orders";
 import { arohini, getArohiniPrice } from "@/lib/products";
 
 export const runtime = "nodejs";
@@ -110,7 +110,7 @@ export async function POST(request: Request) {
 
   const fieldsWithoutHash = {
     key: config.key as string,
-    txnid: createPayuTxnId(),
+    txnid: verifiedReference(body.reference) ?? createPayuTxnId(),
     amount,
     productinfo: "Arohini 200 ml",
     firstname,
@@ -134,7 +134,8 @@ export async function POST(request: Request) {
   };
 
   try {
-    await saveOrder({
+    const saved = await saveOrder({
+      productId: arohini.id,
       type: "product",
       name: firstname,
       phone,
@@ -142,7 +143,7 @@ export async function POST(request: Request) {
       concernArea: "",
       concern: "",
       consent,
-      metaPurchaseOptIn: body.metaPurchaseOptIn === true && config.baseUrl === "https://secure.payu.in/_payment",
+      metaPurchaseOptIn: body.metaPurchaseOptIn === true && body.metaConsentVersion === 2 && config.baseUrl === "https://secure.payu.in/_payment",
       newsletterOptIn: body.newsletterOptIn === true,
       txnid: fields.txnid,
       amount,
@@ -153,6 +154,10 @@ export async function POST(request: Request) {
         .join(", "),
       createdAt: new Date().toISOString(),
     });
+    if (!saved) return NextResponse.json(
+      { error: "This checkout has already been submitted. Check your payment status before trying again." },
+      { status: 409 },
+    );
   } catch {
     return NextResponse.json(
       {

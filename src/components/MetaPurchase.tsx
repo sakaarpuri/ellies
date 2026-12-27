@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { localStorageChoice, purchasePixelUrl } from "@/lib/meta-pixel";
+import { localStorageChoice, sendCommerceEvent } from "@/lib/meta-pixel";
 
 function permitted() {
   return localStorageChoice() !== "decline" &&
@@ -17,12 +17,8 @@ export function MetaPurchase({ txnid, token }: { txnid: string; token: string })
         body: JSON.stringify({ txnid, token }), referrerPolicy: "no-referrer",
       });
       if (response.status !== 200 || !permitted()) return;
-      const { value } = await response.json();
-      const url = purchasePixelUrl(location.origin, value, document.cookie);
-      if (!url || !permitted()) return;
-      const pixel = new Image(1, 1);
-      pixel.referrerPolicy = "no-referrer";
-      pixel.src = url;
+      const purchase = await response.json();
+      if (purchase.eventId === txnid && permitted()) sendCommerceEvent("Purchase", purchase);
     }
     void report().catch(() => { /* Measurement is independent of order fulfilment. */ });
   }, [txnid, token]);

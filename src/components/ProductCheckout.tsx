@@ -5,6 +5,7 @@ import Image from "next/image";
 import { BottleSelector, useBottles } from "./BottleQuantity";
 import { CheckoutAddress } from "@/components/CheckoutAddress";
 import { arohini, arohiniBundle, arohiniBundleMessage, getArohiniPrice } from "@/lib/products";
+import { checkoutReference, clearOrderReference } from "@/lib/meta-pixel";
 import { site } from "@/lib/site";
 
 const rupees = new Intl.NumberFormat("en-IN", {
@@ -32,6 +33,8 @@ export function ProductCheckout() {
         body: JSON.stringify({
           ...Object.fromEntries(data.entries()),
           productId: arohini.id,
+          reference: checkoutReference(),
+          metaConsentVersion: 2,
           quantity,
           consent: data.get("consent") === "on",
           metaPurchaseOptIn: data.get("metaPurchaseOptIn") === "on",
@@ -39,6 +42,7 @@ export function ProductCheckout() {
         }),
       });
       const result = await response.json();
+      if (response.status === 409) clearOrderReference();
       if (!response.ok)
         throw new Error(
           result.error ||
@@ -58,6 +62,7 @@ export function ProductCheckout() {
         form.appendChild(input);
       }
       document.body.appendChild(form);
+      clearOrderReference();
       form.submit();
     } catch (error) {
       setError(error instanceof Error ? error.message : "Please try again.");
@@ -177,8 +182,8 @@ export function ProductCheckout() {
           <label className="checkout-consent">
             <input type="checkbox" name="metaPurchaseOptIn" />
             <span>
-              Allow Ellie&apos;s to share this purchase total and browser identifiers
-              with Meta to measure Facebook and Instagram ads. (Optional)
+              Allow Ellie&apos;s to share the product ID, quantity, total, order reference
+              and browser identifiers with Meta after payment to measure Facebook and Instagram ads. (Optional)
             </span>
           </label>
           <p className="checkout-hint">Pay online through PayU. Choose from the available methods on the next screen. Cash on delivery is unavailable at this checkout.</p>

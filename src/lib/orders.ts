@@ -7,7 +7,8 @@ import {
   writeRecord,
 } from "@/lib/commerce-store";
 import { recordLeadEvent } from "@/lib/leads";
-import { getPayuConfig, verifyPayuResponse } from "@/lib/payu";
+import { arohini } from "@/lib/products";
+import { createPayuTxnId, getPayuConfig, verifyPayuResponse } from "@/lib/payu";
 
 export type Order = {
   txnid: string;
@@ -20,6 +21,7 @@ export type Order = {
   consent: boolean;
   newsletterOptIn?: boolean;
   metaPurchaseOptIn?: boolean;
+  productId?: string;
   concernArea: string;
   concern: string;
   age?: string;
@@ -29,13 +31,39 @@ export type Order = {
   createdAt: string;
 };
 
+// A reference is issued before checkout so the same event ID can be used
+// throughout the visit. It grants no receipt access and cannot mark an order paid.
+function signReference(txnid: string, expires: number, salt: string) {
+  return crypto.createHmac("sha256", salt).update(`arohini-draft:${txnid}:${expires}`).digest("hex");
+}
+
+export function issueOrderReference() {
+  const { salt } = getPayuConfig();
+  if (!salt) return null;
+  const txnid = createPayuTxnId();
+  const expires = Date.now() + 30 * 60_000;
+  return { txnid, expires, proof: signReference(txnid, expires, salt) };
+}
+
+export function verifiedReference(input: unknown) {
+  if (!input || typeof input !== "object") return null;
+  const { txnid, expires, proof } = input as Record<string, unknown>;
+  const { salt } = getPayuConfig();
+  if (!salt || typeof txnid !== "string" || !/^EB[a-f0-9]{18}$/.test(txnid) ||
+      typeof expires !== "number" || !Number.isSafeInteger(expires) || expires <= Date.now() ||
+      typeof proof !== "string" || !/^[a-f0-9]{64}$/.test(proof)) return null;
+  return crypto.timingSafeEqual(Buffer.from(proof), Buffer.from(signReference(txnid, expires, salt)))
+    ? txnid : null;
+}
+
 export async function saveOrder(order: Order) {
-  await writeRecord(`orders/${order.txnid}`, order, true);
+  if (!await writeRecord(`orders/${order.txnid}`, order, true)) return false;
   await writeRecord(
     `pending/${order.txnid}`,
     { createdAt: order.createdAt },
     true,
   );
+  return true;
 }
 
 export function receiptToken(txnid: string) {
@@ -66,6 +94,7 @@ export async function getReceipt(txnid: string, token: string) {
   return {
     txnid,
     type: order.type,
+    productId: order.productId,
     amount: order.amount,
     productinfo: order.productinfo,
     quantity: order.quantity,
@@ -80,9 +109,10 @@ export async function claimMetaPurchase(txnid: string, token: string) {
   const receipt = await getReceipt(txnid, token);
   if (!receipt?.paid || receipt.type !== "product" || !receipt.metaPurchaseOptIn) return null;
   const value = Number(receipt.amount);
-  if (!Number.isFinite(value) || value <= 0) return null;
+  if (!Number.isFinite(value) || value <= 0 || receipt.productId !== arohini.id ||
+      !Number.isInteger(receipt.quantity) || receipt.quantity < 1 || receipt.quantity > 6) return null;
   const claimed = await writeRecord(`meta-purchases/${txnid}`, { claimedAt: new Date().toISOString() }, true);
-  return claimed ? { value } : null;
+  return claimed ? { value, quantity: receipt.quantity, productId: receipt.productId, eventId: txnid } : null;
 }
 
 async function settle(order: Order, status: string) {

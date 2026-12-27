@@ -109,6 +109,7 @@ function harness() {
 const order = {
   txnid: "EB0123456789abcdef01",
   type: "product",
+  productId: "arohini",
   amount: "270.00",
   productinfo: "Arohini 200 ml",
   name: "Test Customer",
@@ -414,6 +415,32 @@ test("product checkout validates delivery and rejects new consultation charges",
     { ...product, phone: "(        )" },
   ])
     assert.equal((await post(invalid)).status, 400);
+  const orders = h.load("@/lib/orders");
+  const reference = orders.issueOrderReference();
+  assert.equal(orders.verifiedReference({ ...reference, txnid: order.txnid }), null);
+  assert.equal(orders.verifiedReference({ ...reference, expires: 1 }), null);
+  assert.equal(orders.verifiedReference({ ...reference, proof: orders.receiptToken(reference.txnid) }), null);
+  const submission = { ...product, quantity: 3, reference, metaPurchaseOptIn: true, metaConsentVersion: 2 };
+  const sandbox = await (await post(submission)).json();
+  assert.equal(sandbox.fields.txnid, reference.txnid);
+  assert.equal(h.records.get("orders/" + reference.txnid).metaPurchaseOptIn, false);
+  assert.equal((await post({ ...submission, quantity: 5 })).status, 409);
+  assert.equal(h.records.get("orders/" + reference.txnid).quantity, 3);
+  h.env.PAYU_BASE_URL = "https://secure.payu.in/_payment";
+  const liveRef = orders.issueOrderReference();
+  const live = await (await post({ ...submission, reference: liveRef })).json();
+  assert.equal(live.fields.txnid, liveRef.txnid);
+  assert.equal(live.fields.amount, "729.00");
+  assert.equal(JSON.stringify(live).includes(liveRef.proof), false);
+  const token = orders.receiptToken(liveRef.txnid);
+  const payment = { txnid: liveRef.txnid, amount: "729.00" };
+  await orders.processPayment(signed(h, { ...payment, status: "failure" }));
+  assert.equal(await orders.claimMetaPurchase(liveRef.txnid, token), null);
+  await orders.processPayment(signed(h, payment));
+  await orders.processPayment(signed(h, payment));
+  assert.deepEqual(await orders.claimMetaPurchase(liveRef.txnid, token),
+    { value: 729, quantity: 3, productId: "arohini", eventId: liveRef.txnid });
+  assert.equal(await orders.claimMetaPurchase(liveRef.txnid, token), null);
   const countBefore = h.records.size;
   const consultation = await post({
       ...product,
@@ -599,5 +626,20 @@ test("only an opted-in, verified product payment can claim one Meta purchase", a
   }
   h.records.set("orders/" + order.txnid, { ...order, metaPurchaseOptIn: true });
   const claims = await Promise.all(Array.from({ length: 3 }, () => orders.claimMetaPurchase(order.txnid, token)));
-  assert.deepEqual(claims.filter(Boolean), [{ value: 270 }]);
+  assert.deepEqual(claims.filter(Boolean), [{ value: 270, quantity: 1, productId: "arohini", eventId: order.txnid }]);
+});
+
+test("draft reference is origin restricted, never cached and cannot open a receipt", async () => {
+  const h = harness();
+  const { POST } = h.load("@/app/api/measurement/reference/route");
+  const post = origin => POST(new Request("https://elliesbotanics.com/api/measurement/reference",
+    { method: "POST", headers: { origin } }));
+  assert.equal((await post("https://other.example")).status, 403);
+  const response = await post("https://elliesbotanics.com");
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  const draft = await response.json();
+  const orders = h.load("@/lib/orders");
+  assert.equal(orders.verifiedReference(draft), draft.txnid);
+  assert.notEqual(orders.receiptToken(draft.txnid), draft.proof);
+  assert.equal(h.records.size, 0);
 });
