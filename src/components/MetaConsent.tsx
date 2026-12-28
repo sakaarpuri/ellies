@@ -32,7 +32,6 @@ export function MetaConsent() {
     const sync = () => {
       if (document.visibilityState !== "visible") return;
       if (path === "/products/arohini" || path === checkoutPath) track();
-      if (path === "/payment/success") resetBasket();
       void visit().then(value => {
         if (!active) return;
         setIndia(value);

@@ -245,6 +245,13 @@ test("shopping visit flags survive navigation and reload, expire, and respect pr
   assert.ok(data.flags.includes("fromBuy"));
   assert.equal(sent.length,3);
   assert.doesNotMatch(sent.join(),/privateCode|gclid/);
+  location.href="https://elliesbotanics.com/payment/success?token=privateReceipt";
+  const returned=browser();
+  assert.equal(returned.track(),undefined);
+  location.href="https://elliesbotanics.com/checkout/arohini";
+  assert.equal(returned.track("pay").code,data.code);
+  assert.doesNotMatch(sent.join(),/privateReceipt/);
+  assert.doesNotMatch(fs.readFileSync("src/components/MetaConsent.tsx","utf8"),/payment\/success.*resetBasket/);
   now+=1800001;
   assert.notEqual(checkout.track().code,data.code);
   env.navigator.globalPrivacyControl=true;

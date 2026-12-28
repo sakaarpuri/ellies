@@ -24,6 +24,8 @@ export function track(...events: Step[]): Basket | undefined {
   try {
     if (!allowed()) { resetBasket(); return; }
     const onProduct = location.pathname === "/products/arohini";
+    // Both failed and successful PayU returns can land on /payment/success.
+    // Keep the tab's shopping visit intact for retries. Never read receipt data.
     if (!onProduct && location.pathname !== "/checkout/arohini") return;
     const now = Date.now();
     if (!basket) {
