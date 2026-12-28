@@ -76,7 +76,14 @@ const reviews: Review[] = [
   },
 ];
 
-export function ArohiniReviewsLink() {
+export function ArohiniReviewsLink({ rated = false }: { rated?: boolean }) {
+  const fiveStar = reviews.filter(r => r.amazon?.rating === 5).length;
+  if (rated && fiveStar) return (
+    <a className="arohini-reviews-link rated-link" href="#arohini-reviews">
+      <Star size={16} fill="currentColor" aria-hidden="true" />
+      {fiveStar} five-star reviews on Amazon.in
+    </a>
+  );
   return (
     <a href="#arohini-reviews" className="arohini-reviews-link">
       <MessageCircle size={17} aria-hidden="true" />

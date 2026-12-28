@@ -116,7 +116,15 @@ export async function claimMetaPurchase(txnid: string, token: string) {
 }
 
 async function settle(order: Order, status: string) {
-  if (status !== "success") return false;
+  if (status !== "success") {
+    // A missing callback or a pending status is not evidence of a decline.
+    if (order.type === "product" && status === "failure") {
+      try {
+        await writeRecord("failed/" + order.txnid, { failedAt: new Date().toISOString() }, true);
+      } catch { console.error("Could not record failed payment status"); }
+    }
+    return false;
+  }
   // Immutable paid markers prevent failed/duplicate callbacks from downgrading payment.
   await writeRecord(
     `paid/${order.txnid}`,
@@ -202,11 +210,11 @@ export async function reconcilePayments() {
         const body = await response.json();
         const payment = body.transaction_details?.[txnid];
         if (
-          payment?.status === "success" &&
+          (payment?.status === "success" || payment?.status === "failure") &&
           Number(payment.amt) === Number(order.amount) &&
           payment.productinfo === order.productinfo
         )
-          await settle(order, "success");
+          await settle(order, payment.status);
         checked++;
       } catch {
         console.error("Payment reconciliation will retry", { txnid });

@@ -48,6 +48,7 @@ function harness() {
   };
   const cache = new Map();
   function load(name) {
+    if (name === "next/server") return { ...require(name), after: callback => callback() };
     if (name === "server-only") return {};
     if (name === "@/lib/commerce-store") return store;
     if (name === "nodemailer") return {
@@ -428,13 +429,24 @@ test("product checkout validates delivery and rejects new consultation charges",
   assert.equal(h.records.get("orders/" + reference.txnid).quantity, 3);
   h.env.PAYU_BASE_URL = "https://secure.payu.in/_payment";
   const liveRef = orders.issueOrderReference();
-  const live = await (await post({ ...submission, reference: liveRef })).json();
+  const shopping = {code:"d".repeat(32), day:new Date(Date.now()+19800000).toISOString().slice(0,10),
+    channel:"google", landing:"home", flags:["checkout","started","contact","address","details","pay","submitted"], extra:"private detail"};
+  const live = await (await POST(new Request("https://elliesbotanics.com/api/payu/initiate", {
+    method:"POST", headers:{Origin:"https://elliesbotanics.com","Content-Type":"application/json"},
+    body:JSON.stringify({...submission,reference:liveRef,shopping}),
+  }))).json();
+  const link = h.records.get("shopping-links/"+shopping.day+"/"+liveRef.txnid);
+  assert.equal(link.code,shopping.code);
+  assert.equal(link.extra,undefined);
+  assert.equal(JSON.stringify(live).includes(shopping.code),false);
+  assert.equal(JSON.stringify(h.records.get("orders/"+liveRef.txnid)).includes(shopping.code),false);
   assert.equal(live.fields.txnid, liveRef.txnid);
   assert.equal(live.fields.amount, "729.00");
   assert.equal(JSON.stringify(live).includes(liveRef.proof), false);
   const token = orders.receiptToken(liveRef.txnid);
   const payment = { txnid: liveRef.txnid, amount: "729.00" };
   await orders.processPayment(signed(h, { ...payment, status: "failure" }));
+  assert.ok(h.records.get("failed/"+liveRef.txnid).failedAt);
   assert.equal(await orders.claimMetaPurchase(liveRef.txnid, token), null);
   await orders.processPayment(signed(h, payment));
   await orders.processPayment(signed(h, payment));

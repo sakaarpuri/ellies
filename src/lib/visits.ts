@@ -13,7 +13,7 @@ function source() {
   try { host = new URL(document.referrer).hostname; } catch { /* direct visit */ }
   if (query.has("fbclid") || /^(fb|ig|facebook|instagram|meta)$/.test(tag || "") ||
       /(^|\.)(facebook|instagram)\.com$/.test(host)) return "meta";
-  if (query.has("gclid") || tag === "google" || /(^|\.)google\.(com|co\.in)$/.test(host)) return "google";
+  if (query.has("gclid") || query.has("wbraid") || query.has("gbraid") || tag === "google" || /(^|\.)google\.(com|co\.in)$/.test(host)) return "google";
   return "other";
 }
 
@@ -30,6 +30,7 @@ export function visit() {
   }
   const page = pages.find(p => p.path === (location.pathname.replace(/\/+$/, "") || "/"))?.id || "";
   const view = page && (start || previousPage !== page);
+  if (start || last) shoppingEntry(start);
   previousPage = page;
   if (start || !region || view) {
     region = fetch("/.netlify/functions/storefront", {
@@ -40,4 +41,21 @@ export function visit() {
       .catch(() => false);
   }
   return region;
+}
+
+type Entry = Pick<import("./shopping").Basket, "channel" | "landing">;
+let entry: Entry | undefined;
+export function shoppingEntry(fresh = false): Entry {
+  const path = location.pathname;
+  const landing = path === "/" ? "home" : path === "/products/arohini" ? "product"
+    : path === "/checkout/arohini" ? "checkout" : "other";
+  const now = Date.now();
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("ellies.entry") || "null");
+    if (!fresh && saved && now - saved.at < inactivity) entry = saved.value;
+    else entry = undefined;
+  } catch { /* No session storage. */ }
+  if (!entry || fresh) entry = {channel: source(), landing};
+  try { sessionStorage.setItem("ellies.entry", JSON.stringify({value:entry, at:now})); } catch { /* Memory only. */ }
+  return {channel:entry.channel, landing:entry.landing};
 }

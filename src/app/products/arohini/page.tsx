@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ProductOrder } from "@/components/BottleQuantity";
 import { ProductGallery } from "@/components/ProductGallery";
@@ -23,20 +24,22 @@ export default function ArohiniPage() {
       <section className="product-layout product-light">
         <div className="product-copy">
           <div className="product-title">
+            <Image className="arohini-pack" src={arohini.image} alt="Arohini bottle and box" width={84} height={105} priority />
             <p className="eyebrow sage">
-              Ellie&apos;s Botanics · Women&apos;s wellness 40+
+              Women&apos;s wellness · 40+
             </p>
             <h1>Arohini</h1>
+            <ArohiniReviewsLink rated />
           </div>
           <div className="product-order">
-            <p className="product-introduction">{arohini.description}</p>
+            <p className="product-introduction">A sugar-free Ayurvedic elixir with seven botanicals for women in perimenopause, menopause and beyond.</p>
             <div className="product-price">
               <strong>₹{arohini.price}</strong>
-              <span>Per 200 ml bottle · Free delivery within India</span>
+              <span>per 200 ml bottle</span>
             </div>
-            <p className="product-small">{arohini.deliveryEstimate}</p>
+            <p className="product-small"><strong>Free delivery in India</strong> · Typically 7 days</p>
             <ProductOrder />
-            <ArohiniReviewsLink />
+
           </div>
           <div className="product-details">
             <ArohiniDetails />

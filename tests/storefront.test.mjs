@@ -10,7 +10,7 @@ function run(path, globals) {
     fileName: "test.ts",
   }).outputText;
   const ctx = { exports: {}, URL, Response, URLSearchParams, AbortSignal, ...globals };
-  ctx.require = name => name.endsWith("report-pages") ? run("src/lib/report-pages.ts", {}) : globals.require(name);
+  ctx.require = name => name.endsWith("report-pages") ? run("src/lib/report-pages.ts", {}) : name.endsWith("/shopping") ? run("src/lib/shopping.ts", {}) : globals.require(name);
   vm.runInNewContext(js, ctx);
   return ctx.exports;
 }
@@ -144,4 +144,110 @@ test("weekly CC retries only the recipient that the mail server did not accept",
   await report();
   await report();
   assert.deepEqual(attempts, [["owner@example.org", "copy@example.org"], ["copy@example.org"]]);
+});
+
+test("shopping snapshots merge across reloads, exclude arbitrary data and reject payment flags", async () => {
+  const { getStore, records } = data();
+  const at = Date.parse("2026-12-13T10:00:00Z");
+  const handler = run("netlify/functions/storefront.mts", {
+    require: () => ({ getStore }), Date: class extends Date { static now() { return at; } },
+  }).default;
+  const code = "b".repeat(32);
+  const visit = {code, channel:"google", landing:"home", day:"2026-12-13", email:"private@example.com"};
+  const post = (flags, site="same-origin") => handler(new Request("https://elliesbotanics.com/.netlify/functions/storefront", {
+    method:"POST", headers:{"Sec-Fetch-Site":site, "X-Shopping":JSON.stringify({...visit,flags})},
+  }),{});
+  assert.equal((await post(["product","buy","checkout"])).status,204);
+  await post(["product","visible"]); await post(["product"]);
+  assert.equal((await post(["product","paid"])).status,400);
+  assert.equal((await post(["product"],"cross-site")).status,403);
+  const rows = records.get("shopping/2026-12-13/b");
+  assert.equal(Object.keys(rows).length,1);
+  assert.deepEqual([...rows[code].flags].sort(),["buy","checkout","product","visible"]);
+  assert.doesNotMatch(JSON.stringify(rows),/private|paid|email/);
+});
+
+test("weekly shopping report separates direct visits, retries, failures and unknown outcomes", async () => {
+  const { getStore, records } = data();
+  const emails = [];
+  const mock = {createTransport:()=>({sendMail:async msg=>{ emails.push(msg); return {accepted:msg.envelope.to}; },close(){}})};
+  const f = run("netlify/functions/weekly-report.mts", {
+    require: name => name==="nodemailer"?mock:{getStore},
+    process:{env:{WEEKLY_REPORT_TO:"owner@example.org", SMTP_PASSWORD:"mock",PAYU_BASE_URL:"https://secure.payu.in/_payment"}},
+    Date:class extends Date { static now(){return Date.parse("2026-12-14T06:00:00Z");} },
+  }).default;
+  const day = "2026-12-13";
+  records.set("first-shopping",{since:Date.parse("2026-12-12T10:15:00Z")});
+  const b = (c,flags)=>({code:c.repeat(32),channel:"google",landing:"home",day,flags});
+  const product = ["product","visible"];
+  const toCart = [...product,"buy","fromBuy","checkout"];
+  const submit = ["started","contact","address","details","pay","submitted","redirect"];
+  const one = b("1",[...toCart,...submit,"invalidEmail","sticky"]);
+  const two = b("2",["checkout",...submit]);
+  const three = b("3",[...toCart,...submit]);
+  const rows = [one,two,three,b("4",product),b("5",[...toCart,"started","invalidPhone"])];
+  records.set("shopping/"+day+"/1",Object.fromEntries(rows.map(r=>[r.code,r])));
+  function attempt(i,visit,result) {
+    const txn = "EB"+i.repeat(18);
+    records.set("shopping-links/"+day+"/"+txn,visit);
+    if (result==="paid") {
+      records.set("paid/"+txn,{paidAt:day+"T09:00:00Z"});
+      records.set("orders/"+txn,{type:"product",name:"private shopper"});
+    }
+    if (result==="failed") records.set("failed/"+txn,{failedAt:day+"T09:00:00Z"});
+  }
+  attempt("1",one,"failed"); attempt("2",one,"paid"); attempt("3",two,"failed"); attempt("4",three,"pending");
+  await f(); await f();
+  assert.equal(emails.length,1);
+  const {text,html}=emails[0];
+  assert.match(text,/Viewed Arohini · 4 · Lost before next step 0/);
+  assert.match(text,/Opened checkout · 4 · Lost before next step 0/);
+  assert.match(text,/Contact details valid · 3/);
+  assert.match(text,/1 reached checkout without a recorded Buy click/);
+  assert.match(text,/Verified paid · 1\nOnly confirmed failures · 1\nNo final result yet · 1/);
+  assert.match(text,/Google · 4 \/ 4 \/ 1/);
+  assert.match(text,/Mobile number · 1/);
+  assert.match(html,/Arohini shopping journey.*Partial week.*Google by first page/s);
+  assert.doesNotMatch(text+html,/private shopper|111111111111|EB2222/);
+});
+
+test("temporary analytics expire without removing paid markers or aggregate reports", async () => {
+  const {getStore,records} = data();
+  const expire = run("netlify/functions/expire-shopping.mts", {
+    require:()=>({getStore:()=>({...getStore(),delete:async k=>records.delete(k)})}),
+    Date:class extends Date {static now(){return Date.parse("2026-12-28T10:00:00Z");}},
+  }).default;
+  const keep = ["paid/EB"+"a".repeat(18),"reports/2026-12-07","shopping/2026-12-27/1","views/2026-12-01/home"];
+  for (const key of [...keep,"shopping/2026-12-14/b","shopping-links/2026-12-13/EB"+"a".repeat(18)]) records.set(key,{});
+  await expire();
+  assert.deepEqual([...records.keys()],keep);
+});
+
+test("shopping visit flags survive navigation and reload, expire, and respect privacy signals", async () => {
+  const map = new Map(), sent = [];
+  let now=Date.parse("2026-12-14T10:00:00Z"), id=0;
+  const location = new URL("https://elliesbotanics.com/?gclid=privateCode");
+  const env = {location, document:{referrer:""}, navigator:{}, crypto:{randomUUID:()=>String(++id).repeat(32)},
+    Date:class extends Date {static now(){return now;}},
+    sessionStorage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)},
+    fetch:async (_,opts)=>{if(opts.headers["X-Shopping"]) sent.push(opts.headers["X-Shopping"]);return Response.json({india:true});}};
+  const visits = run("src/lib/visits.ts",env);
+  await visits.visit();
+  location.href="https://elliesbotanics.com/products/arohini";
+  const browser=()=>run("src/lib/shop-browser.ts",{...env,require:name=>name.endsWith("visits")?visits:{localStorageChoice:()=>null}});
+  const api=browser();
+  api.track("visible"); api.track("visible"); api.track("buy");
+  location.href="https://elliesbotanics.com/checkout/arohini";
+  const checkout=browser();
+  const data=checkout.track();
+  assert.equal(data.landing,"home");
+  assert.equal(data.channel,"google");
+  assert.ok(data.flags.includes("fromBuy"));
+  assert.equal(sent.length,3);
+  assert.doesNotMatch(sent.join(),/privateCode|gclid/);
+  now+=1800001;
+  assert.notEqual(checkout.track().code,data.code);
+  env.navigator.globalPrivacyControl=true;
+  assert.equal(checkout.track(),undefined);
+  assert.equal(map.has("ellies.shop.v1"),false);
 });

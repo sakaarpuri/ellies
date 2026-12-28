@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import {
   createPayuTxnId,
   generatePaymentHash,
@@ -7,6 +7,8 @@ import {
   sanitizePayuField,
   type PayuPaymentFields,
 } from "@/lib/payu";
+import { cleanBasket } from "@/lib/shopping";
+import { writeRecord } from "@/lib/commerce-store";
 import { saveOrder, verifiedReference } from "@/lib/orders";
 import { arohini, getArohiniPrice } from "@/lib/products";
 
@@ -166,6 +168,20 @@ export async function POST(request: Request) {
       },
       { status: 502 },
     );
+  }
+
+  // No shopping code goes to PayU, emails, Sheets, or the permanent order.
+  // The private link expires with the checkout analytics. Only a server-created
+  // transaction can appear in this index.
+  const basket = cleanBasket(body.shopping, Date.now());
+  if (basket?.flags.includes("submitted") && basket.flags.includes("checkout") && config.baseUrl === "https://secure.payu.in/_payment" &&
+      ["https://elliesbotanics.com", "https://www.elliesbotanics.com"].includes(request.headers.get("origin") || "")) {
+    try {
+      after(async () => {
+        try { await writeRecord("shopping-links/" + basket.day + "/" + fields.txnid, basket, true); }
+        catch { console.error("Shopping report link unavailable"); }
+      });
+    } catch { console.error("Shopping reporting unavailable"); }
   }
 
   return NextResponse.json({

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { checkoutPath, updateGoogleAds } from "@/lib/google-ads";
 import { useBottles } from "./BottleQuantity";
 import { visit } from "@/lib/visits";
+import { resetBasket, track } from "@/lib/shop-browser";
 import { clearOrderReference, measureShopping, allowAdvertising, localStorageChoice, preferenceKey, storefrontPages, updatePixel } from "@/lib/meta-pixel";
 import styles from "./MetaConsent.module.css";
 
@@ -30,6 +31,8 @@ export function MetaConsent() {
     let active = true;
     const sync = () => {
       if (document.visibilityState !== "visible") return;
+      if (path === "/products/arohini" || path === checkoutPath) track();
+      if (path === "/payment/success") resetBasket();
       void visit().then(value => {
         if (!active) return;
         setIndia(value);
@@ -66,6 +69,7 @@ export function MetaConsent() {
       return;
     }
     if (value === "decline") {
+      resetBasket();
       clearOrderReference();
       updatePixel(false);
       updateGoogleAds(false);

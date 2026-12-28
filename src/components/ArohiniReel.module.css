@@ -136,7 +136,7 @@ body:has(.dialog[open]) { overflow: hidden; }
   .gallery > :global(.product-photo-tile) { aspect-ratio: 17 / 24; }
   .gallery > .arch {
     grid-area: film;
-    width: min(180px, 55vw);
+    width: 100%;
     justify-self: center;
   }
 }
@@ -144,4 +144,8 @@ body:has(.dialog[open]) { overflow: hidden; }
 @container (max-width: 405px) {
   .sound { font-size: 10px; padding-inline: 4px; left: 3px; }
   .arch .pause { right: 3px; width: 28px; height: 28px; }
+}
+@media (max-width: 440px) {
+  .arch .sound { left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 10px; }
+  .arch .duration { padding-inline: 4px; font-size: 10px; }
 }

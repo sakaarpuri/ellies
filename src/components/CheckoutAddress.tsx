@@ -1,11 +1,12 @@
 "use client";
 
+import { track } from "@/lib/shop-browser";
 import { useEffect, useRef, useState } from "react";
 
 type Area = { locality: string; city: string; state: string };
 type Lookup = { areas: Area[] };
 
-export function CheckoutAddress() {
+export function CheckoutAddress({ onLookup }: { onLookup: (form: HTMLFormElement) => void }) {
   const [pin, setPin] = useState("");
   const [lookup, setLookup] = useState<Lookup | null>(null);
   const cityInput = useRef<HTMLInputElement>(null);
@@ -20,7 +21,8 @@ export function CheckoutAddress() {
     async function findAreas() {
       try {
         const response = await fetch(`/api/postal-localities?pin=${pin}`, {
-          signal: controller.signal,
+          signal: typeof AbortSignal.any === "function"
+            ? AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]) : controller.signal,
         });
         if (!response.ok) throw new Error("Could not look up PIN code");
         const areas: Area[] = await response.json();
@@ -35,14 +37,19 @@ export function CheckoutAddress() {
         if (stateInput.current && !stateInput.current.value && areas.every((area) => area.state === first.state)) {
           stateInput.current.value = suggested.current.state = first.state;
         }
+        const form = cityInput.current?.form;
+        if (form) onLookup(form);
       } catch {
-        if (!controller.signal.aborted) setLookup({ areas: [] });
+        if (!controller.signal.aborted) {
+          setLookup({ areas: [] });
+          track("pinLookup");
+        }
       }
     }
 
     void findAreas();
     return () => controller.abort();
-  }, [pin, validPin]);
+  }, [pin, validPin, onLookup]);
 
   function changePin(value: string) {
     const nextPin = value.replace(/\D/g, "").slice(0, 6);
@@ -76,17 +83,17 @@ export function CheckoutAddress() {
           />
         </label>
         <p id="checkout-pin-help" className="checkout-hint checkout-pin-status" role="status">
-          {!validPin ? "Enter your six-digit PIN code." : !lookup ? "Checking PIN code…"
+          {!validPin ? "Enter your PIN to fill city and state." : !lookup ? "Checking PIN code…"
             : lookup.areas.length ? "Check your city and state below. Both can be edited."
             : "Enter your city and state below."}
         </p>
       </div>
       <label className="checkout-street">
-        Flat / house number and building
+        House or flat number, building and street
         <input name="address" autoComplete="shipping address-line1" required minLength={3} maxLength={250} />
       </label>
       <label className="checkout-street">
-        Street, area or locality (optional)
+        Area or locality (optional)
         <input name="addressLine2" autoComplete="shipping address-line2" maxLength={120} />
       </label>
       <label>

@@ -58,7 +58,17 @@ export default function PrivacyPage() {
           We count visits by broad traffic source, page views and the first page
           opened from Google. A timestamp in your browser
           tab helps us count a new visit after 30 minutes of inactivity.
-          Our counter stores daily totals without visitor IDs or form details.
+          We keep these counts as daily totals.
+        </p>
+        <p>
+          To see where checkout gets difficult, we use a random shopping code in this tab.
+          It expires after 30 minutes of inactivity. We record the traffic source, landing
+          page category, shopping steps reached and types of errors, without the text
+          you enter. We temporarily link the code to the payment reference to check
+          whether an order succeeded, failed or is still unconfirmed. We schedule
+          removal of these codes and links after 14 days and keep summary reports.
+          Order records are kept separately. This measurement stops if you decline
+          advertising cookies or enable Global Privacy Control.
         </p>
         <h2 id="meta-cookies">Advertising cookies</h2>
         <p>

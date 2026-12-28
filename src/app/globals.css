@@ -2603,3 +2603,89 @@ h3 {
   .bottle-order .quantity-field, .bottle-order .product-buy { flex-basis: 100%; }
   .product-light .product-details .arohini-benefits { margin-top: 8px; }
 }
+
+/* Arohini purchase area */
+.arohini-pack, .buy-dock { display: none; }
+.product-title .rated-link {
+  color: #792641;
+  margin: 0;
+  gap: 6px;
+  min-height: 36px;
+  font-size: .91rem;
+}
+.product-title h1 { margin-bottom: 0; }
+.product-order .product-introduction { margin: 10px 0 12px; line-height: 1.48; }
+.product-order .product-price { gap: 10px; margin: 0; }
+.product-order > p.product-small { margin: 3px 0 14px; }
+.product-order .bundle-choice[aria-pressed=true] { background: #792641; color: #fff; }
+.product-order .purchase-info { margin: 10px 0 0; }
+.product-order .product-buy { letter-spacing: .025em; }
+@media (max-width: 760px) {
+  .product-layout.product-light {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "title title title"
+      "order order order"
+      "bottle model film"
+      "reviews reviews reviews"
+      "details details details"
+      "herbs herbs herbs";
+    gap: 18px 8px;
+    padding-block: 22px 32px;
+  }
+  .product-layout .product-photo-tile { align-self: end; }
+  .product-layout .product-media .product-photo-grid > div { max-width: 100%; }
+  .product-title { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 6px; }
+  .product-title .eyebrow { margin: 0; font-size: .7rem; letter-spacing: .09em; }
+  .product-title .arohini-pack { display: block; grid-row: 1/4; grid-column: 2; object-fit: contain; width: clamp(60px,20vw,84px); }
+  .product-title .rated-link { font-size: .81rem; line-height: 1.35; }
+  .product-order .product-introduction { font-size: 1.04rem; margin: 0 0 8px; }
+  .product-order .bottle-order .product-buy { font-size: .86rem; min-width: 0; }
+  .product-order .bundle-choice { font-size: .875rem; min-height: 44px; }
+  .buy-dock:not([hidden]) {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #f1f5ed;
+    box-shadow: 0 -3px 20px #203e3626;
+    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 12;
+  }
+  .buy-dock span { display: block; font-size: .78rem; }
+  .buy-dock .product-buy { min-width: 0; padding-inline: 14px; font-size: .84rem; flex-shrink: 0; }
+  body:has(.buy-dock) .site-footer { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  body:has(aside[aria-label="Advertising cookies"]) .buy-dock { display: none; }
+  html:has(.buy-dock) { scroll-padding-bottom: 96px; }
+}
+.checkout-summary .order-pick { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 12px; }
+.order-pick .quantity-field { margin: 0; min-width: 0; }
+.order-pick .arohini-bundle-note { margin: 0; font-size: .81rem; padding: 8px; }
+.checkout-summary .pay-method { font-size: .88rem; color: #f9e5c0; margin: 0; }
+.checkout-summary .international { font-size: .86rem; margin-top: 8px; overflow-wrap: anywhere; }
+.checkout-summary summary, .order-extras summary { cursor: pointer; }
+.order-extras { font-size: .84rem; padding-block: 10px; margin-top: 8px; border-block: 1px solid #d5d9cb; }
+.checkout-form .checkout-error a { text-decoration: underline; }
+.checkout-form input { scroll-margin-top: 114px; }
+.checkout-form input:user-invalid { border-color: #9a273a; }
+.checkout-form .checkout-street { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+  .checkout-layout { padding-block: 16px; gap: 14px; }
+  .checkout-summary h1 { font-size: 1.65rem; margin: 6px 0; }
+  .checkout-summary .checkout-product { margin: 6px 0 10px; gap: 10px; }
+  .checkout-summary .checkout-product img { width: 50px; height: 62px; }
+  .checkout-summary .checkout-product h2 { font-size: 1.2rem; margin: 0; }
+  .checkout-summary .checkout-totals { margin: 10px 0 6px; }
+  .checkout-totals div { padding-block: 5px; font-size: .91rem; }
+  .checkout-summary .product-small, .checkout-summary .international { display: inline-block; margin: 8px 12px 0 0; vertical-align: top; }
+  .order-pick .quantity-field select { padding-inline: 9px 28px; font-size: 1rem; }
+  .order-pick .quantity-field::after { right: 12px; }
+}
+@media (max-width: 380px) {
+  .checkout-contact-fields { grid-template-columns: 1fr; }
+  .buy-dock span { max-width: 118px; }
+}
